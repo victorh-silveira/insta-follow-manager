@@ -1,18 +1,18 @@
 # Insta Follow Manager
 
-[![CI/CD](https://github.com/victorh-silveira/insta-follow-manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/victorh-silveira/insta-follow-manager/actions/workflows/ci.yml)
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
-[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)](backend/src/presentation/main.py)
-[![Next.js](https://img.shields.io/badge/Next.js-standalone-000000?logo=nextdotjs&logoColor=white)](frontend/next.config.ts)
-[![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)](frontend/package.json)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?logo=tailwindcss&logoColor=white)](frontend/src/app/globals.css)
-[![Architecture](https://img.shields.io/badge/Architecture-DDD%20%7C%20Clean%20%7C%20SOLID-0A66C2)](docs/arquitetura.md)
-[![Ruff](https://img.shields.io/badge/Ruff-lint%20%7C%20format-D7FF64?logo=ruff&logoColor=black)](backend/pyproject.toml)
-[![Tests](https://img.shields.io/badge/pytest-58%20passed%20%7C%20100%25%20cov-0F9D58?logo=pytest&logoColor=white)](backend/tests)
-[![Security](https://img.shields.io/badge/security-bandit%20%7C%20gitleaks-C0392B)](.gitleaks.toml)
-[![Pre-commit](https://img.shields.io/badge/pre--commit-16%20gates%20ativos-FAB040?logo=pre-commit&logoColor=white)](.pre-commit-config.yaml)
-[![Commits](https://img.shields.io/badge/commits-Conventional%20Commits%20PT--BR-FE5196?logo=conventionalcommits&logoColor=white)](linters/commitlint.config.mjs)
-[![Docker Compose](https://img.shields.io/badge/infra-Docker%20Compose-2496ED?logo=docker&logoColor=white)](infra/docker/docker-compose.yml)
+[![CI/CD](https://img.shields.io/github/actions/workflow/status/victorh-silveira/insta-follow-manager/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%2FCD)](https://github.com/victorh-silveira/insta-follow-manager/actions/workflows/ci.yml)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](backend/requirements.txt)
+[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white)](backend/src/presentation/main.py)
+[![Next.js](https://img.shields.io/badge/Next.js-standalone-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](frontend/next.config.ts)
+[![React](https://img.shields.io/badge/React-TypeScript-61DAFB?style=for-the-badge&logo=react&logoColor=black)](frontend/package.json)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](frontend/src/app/globals.css)
+[![Architecture](https://img.shields.io/badge/Architecture-DDD%20%7C%20Clean%20%7C%20SOLID-0A66C2?style=for-the-badge)](docs/arquitetura.md)
+[![Ruff](https://img.shields.io/badge/Ruff-lint%20%7C%20format-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)](backend/pyproject.toml)
+[![Tests](https://img.shields.io/badge/pytest-82%20passed%20%7C%20100%25%20cov-0F9D58?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests)
+[![Security](https://img.shields.io/badge/security-bandit%20%7C%20gitleaks-C0392B?style=for-the-badge)](.gitleaks.toml)
+[![Pre-commit](https://img.shields.io/badge/pre--commit-47%20gates%20ativos-FAB040?style=for-the-badge&logo=pre-commit&logoColor=white)](.pre-commit-config.yaml)
+[![Commits](https://img.shields.io/badge/commits-Conventional%20Commits%20PT--BR-FE5196?style=for-the-badge&logo=conventionalcommits&logoColor=white)](linters/commitlint.config.mjs)
+[![Docker Compose](https://img.shields.io/badge/infra-Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](infra/docker/docker-compose.yml)
 
 Aplicacao full-stack para sincronizacao, triagem alfabetica e gerenciamento de listas de **Seguindo** (*Following*) e **Seguidores** (*Followers*) do Instagram pelo **nome de exibicao** (`full_name`), com filtro instantaneo (**A–Z**, **0–9** e **Caracteres Especiais**) e acao direta de **Unfollow**.
 
