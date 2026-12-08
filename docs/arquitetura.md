@@ -21,7 +21,7 @@ flowchart LR
    - `ListProfilesByBucketUseCase`: filtra por lista (`following`, `followers`, `non_followers`), bucket (`A–Z`, `0-9`, `SPECIAL`) e busca, ordenando alfabeticamente pelo nome de exibicao.
    - `UnfollowProfileUseCase`: valida estado, envia comando de unfollow ao gateway e so entao atualiza o cache local.
 3. **Infrastructure (`infrastructure/`):**
-   - `SQLiteProfileRepository` + `SQLiteDatabase`: queries estaticas parametrizadas (zero interpolacao SQL) para filtragem instantanea.
+   - `SQLiteProfileRepository` + `SQLiteDatabase`: falhas de SQLite traduzidas em `ProfilePersistenceError`; queries estaticas parametrizadas (zero interpolacao SQL) para filtragem instantanea.
    - `MockInstagramGateway` e `InstagrapiGateway`: adaptadores intercambiaveis via `INSTAGRAM_GATEWAY`.
    - `SemanticJsonFormatter` / `SemanticConsoleFormatter` + `contextvars`: observabilidade em `stdout` com redacao de segredos.
 4. **Presentation (`presentation/`):**

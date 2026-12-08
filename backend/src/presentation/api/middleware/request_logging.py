@@ -1,4 +1,4 @@
-"""HTTP request logging middleware with X-Request-ID correlation."""
+"""Registro de requisições HTTP com correlação por X-Request-ID."""
 
 from collections.abc import Awaitable, Callable
 import logging
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
-    """Binds a correlation ID per request and emits structured HTTP access logs."""
+    """Associa um identificador à requisição e registra o acesso."""
 
     async def dispatch(
         self,
@@ -34,7 +34,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 logger,
                 logging.ERROR,
                 "http.request.failed",
-                "Unhandled exception during HTTP request",
+                "Falha inesperada ao processar a requisição HTTP",
                 method=request.method,
                 path=request.url.path,
                 duration_ms=duration_ms,
@@ -49,7 +49,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             logger,
             logging.INFO,
             "http.request.completed",
-            "HTTP request processed",
+            "Requisição HTTP processada",
             method=request.method,
             path=request.url.path,
             status_code=response.status_code,

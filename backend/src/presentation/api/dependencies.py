@@ -1,6 +1,9 @@
-"""Dependency injection container for FastAPI routes."""
+"""Injeção de dependências para as rotas FastAPI."""
 
 from functools import lru_cache
+from typing import Annotated
+
+from fastapi import Depends
 
 from src.application.use_cases.auth_instagram import (
     GetAuthStatusUseCase,
@@ -23,20 +26,20 @@ from src.infrastructure.persistence.sqlite_profile_repository import SQLiteProfi
 
 @lru_cache
 def get_database() -> SQLiteDatabase:
-    """Provide cached SQLiteDatabase instance."""
+    """Reutiliza a instância do banco SQLite."""
     settings: Settings = get_settings()
     return SQLiteDatabase(settings.sqlite_path)
 
 
 @lru_cache
 def get_profile_repository() -> ProfileRepository:
-    """Provide ProfileRepository backed by SQLite."""
+    """Fornece o repositório de perfis SQLite."""
     return SQLiteProfileRepository(get_database())
 
 
 @lru_cache
 def get_instagram_gateway() -> InstagramGateway:
-    """Provide configured InstagramGateway adapter (mock or instagrapi)."""
+    """Fornece o adaptador de Instagram configurado."""
     settings: Settings = get_settings()
     if settings.instagram_gateway == "instagrapi":
         return InstagrapiGateway(
@@ -47,33 +50,43 @@ def get_instagram_gateway() -> InstagramGateway:
     return MockInstagramGateway()
 
 
-def get_sync_use_case() -> SyncRelationshipsUseCase:
-    return SyncRelationshipsUseCase(get_instagram_gateway(), get_profile_repository())
+GatewayDependency = Annotated[InstagramGateway, Depends(get_instagram_gateway)]
+RepositoryDependency = Annotated[ProfileRepository, Depends(get_profile_repository)]
 
 
-def get_list_profiles_use_case() -> ListProfilesByBucketUseCase:
-    return ListProfilesByBucketUseCase(get_profile_repository())
+def get_sync_use_case(
+    gateway: GatewayDependency, repository: RepositoryDependency
+) -> SyncRelationshipsUseCase:
+    return SyncRelationshipsUseCase(gateway, repository)
 
 
-def get_analytics_use_case() -> GetRelationshipAnalyticsUseCase:
-    return GetRelationshipAnalyticsUseCase(get_profile_repository())
+def get_list_profiles_use_case(repository: RepositoryDependency) -> ListProfilesByBucketUseCase:
+    return ListProfilesByBucketUseCase(repository)
 
 
-def get_unfollow_use_case() -> UnfollowProfileUseCase:
-    return UnfollowProfileUseCase(get_instagram_gateway(), get_profile_repository())
+def get_analytics_use_case(repository: RepositoryDependency) -> GetRelationshipAnalyticsUseCase:
+    return GetRelationshipAnalyticsUseCase(repository)
 
 
-def get_remove_follower_use_case() -> RemoveFollowerUseCase:
-    return RemoveFollowerUseCase(get_instagram_gateway(), get_profile_repository())
+def get_unfollow_use_case(
+    gateway: GatewayDependency, repository: RepositoryDependency
+) -> UnfollowProfileUseCase:
+    return UnfollowProfileUseCase(gateway, repository)
 
 
-def get_auth_status_use_case() -> GetAuthStatusUseCase:
-    return GetAuthStatusUseCase(get_instagram_gateway())
+def get_remove_follower_use_case(
+    gateway: GatewayDependency, repository: RepositoryDependency
+) -> RemoveFollowerUseCase:
+    return RemoveFollowerUseCase(gateway, repository)
 
 
-def get_login_use_case() -> LoginInstagramUseCase:
-    return LoginInstagramUseCase(get_instagram_gateway())
+def get_auth_status_use_case(gateway: GatewayDependency) -> GetAuthStatusUseCase:
+    return GetAuthStatusUseCase(gateway)
 
 
-def get_logout_use_case() -> LogoutInstagramUseCase:
-    return LogoutInstagramUseCase(get_instagram_gateway())
+def get_login_use_case(gateway: GatewayDependency) -> LoginInstagramUseCase:
+    return LoginInstagramUseCase(gateway)
+
+
+def get_logout_use_case(gateway: GatewayDependency) -> LogoutInstagramUseCase:
+    return LogoutInstagramUseCase(gateway)

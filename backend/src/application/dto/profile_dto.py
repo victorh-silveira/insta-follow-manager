@@ -1,4 +1,4 @@
-"""Application-layer Data Transfer Objects."""
+"""Objetos de transferência de dados da aplicação."""
 
 from dataclasses import dataclass
 
@@ -7,7 +7,7 @@ from src.domain.entities.instagram_profile import InstagramProfile
 
 @dataclass(frozen=True)
 class ProfileDTO:
-    """Read-model representation of an Instagram profile for the presentation layer."""
+    """Representação de um perfil para a camada de apresentação."""
 
     pk: str
     username: str
@@ -20,7 +20,7 @@ class ProfileDTO:
 
     @classmethod
     def from_entity(cls, entity: InstagramProfile) -> "ProfileDTO":
-        """Map a domain entity to a ProfileDTO."""
+        """Converte a entidade em ProfileDTO."""
         return cls(
             pk=entity.pk,
             username=entity.username,
@@ -35,7 +35,7 @@ class ProfileDTO:
 
 @dataclass(frozen=True)
 class SyncResultDTO:
-    """Summary returned after syncing relationships from Instagram."""
+    """Resumo da sincronização de relacionamentos."""
 
     total_profiles: int
     following_count: int
@@ -46,7 +46,7 @@ class SyncResultDTO:
 
 @dataclass(frozen=True)
 class ListProfilesResultDTO:
-    """Paginated/filtered list of profiles along with A-Z/0-9/SPECIAL bucket counts."""
+    """Lista de perfis filtrados com totais por categoria."""
 
     profiles: list[ProfileDTO]
     bucket_counts: dict[str, int]
@@ -55,7 +55,7 @@ class ListProfilesResultDTO:
 
 @dataclass(frozen=True)
 class UnfollowResultDTO:
-    """Outcome of an unfollow operation."""
+    """Resultado da operação de deixar de seguir."""
 
     pk: str
     username: str
@@ -66,7 +66,7 @@ class UnfollowResultDTO:
 
 @dataclass(frozen=True)
 class RemoveFollowerResultDTO:
-    """Outcome of a remove-follower operation."""
+    """Resultado da remoção de um seguidor."""
 
     pk: str
     username: str
@@ -76,7 +76,7 @@ class RemoveFollowerResultDTO:
 
 @dataclass(frozen=True)
 class AuthStatusDTO:
-    """Authentication status of the active Instagram session."""
+    """Estado da sessão ativa no Instagram."""
 
     authenticated: bool
     gateway_mode: str
@@ -93,7 +93,7 @@ class AuthStatusDTO:
 
 @dataclass(frozen=True)
 class BucketCountDTO:
-    """Count of profiles grouped by a single alphabetical bucket."""
+    """Quantidade de perfis em uma categoria."""
 
     bucket: str
     count: int
@@ -101,7 +101,7 @@ class BucketCountDTO:
 
 @dataclass(frozen=True)
 class RelationshipAnalyticsDTO:
-    """Aggregated analytics computed from cached relationship profiles."""
+    """Indicadores calculados a partir dos perfis armazenados."""
 
     total_cached: int
     following_count: int

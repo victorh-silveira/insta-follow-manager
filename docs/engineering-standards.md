@@ -29,3 +29,9 @@ Cada tecnologia possui um job dedicado no GitHub Actions (`CI - <Tecnologia>`) e
 Configurado em `linters/commitlint.config.mjs`:
 - Formato: `tipo(escopo): assunto em portugues` (linha de corpo com no maximo 100 caracteres).
 - Verbos em ingles no assunto sao bloqueados automaticamente.
+
+### Ferramentas obrigatórias de validação
+
+O alvo `workflows/lint` executa o actionlint no pre-commit, no `make app-lint` e no CI.
+Instale `actionlint` e `gitleaks` no PATH. O lint de Python usa Ruff no ambiente do backend.
+A etapa de segurança exige Gitleaks e Bandit e falha quando uma ferramenta obrigatória está indisponível.

@@ -1,4 +1,4 @@
-"""Use case for removing a follower from the authenticated Instagram account."""
+"""Remoção de seguidores da conta autenticada."""
 
 import logging
 
@@ -12,43 +12,41 @@ logger = logging.getLogger(__name__)
 
 
 class RemoveFollowerUseCase:
-    """Sends a remove-follower request to Instagram and updates the local repository."""
+    """Solicita a remoção e atualiza o repositório."""
 
     def __init__(self, gateway: InstagramGateway, repository: ProfileRepository) -> None:
         self._gateway = gateway
         self._repository = repository
 
     def execute(self, pk: str) -> RemoveFollowerResultDTO:
-        """Remove the follower identified by pk on Instagram and persist state."""
+        """Remove o seguidor identificado pela chave e persiste o estado."""
         profile = self._repository.get_by_pk(pk)
         if profile is None:
             emit_event(
                 logger,
                 logging.WARNING,
                 "relationships.remove_follower.not_found",
-                "Target profile not found for follower removal",
+                "Perfil a remover da lista de seguidores não encontrado",
                 pk=pk,
             )
-            raise ProfileNotFoundError(f"Profile with pk={pk!r} was not found.")
+            raise ProfileNotFoundError(f"Perfil com chave {pk!r} não encontrado.")
 
         if not profile.is_follower:
             emit_event(
                 logger,
                 logging.WARNING,
                 "relationships.remove_follower.not_follower",
-                "Target profile is not currently a follower",
+                "O perfil não é seguidor da conta",
                 pk=pk,
                 username=profile.username,
             )
-            raise NotFollowerError(
-                f"Profile '{profile.username}' (pk={pk}) is not currently a follower."
-            )
+            raise NotFollowerError(f"O perfil {profile.username} (chave {pk}) não é seguidor.")
 
         emit_event(
             logger,
             logging.INFO,
             "relationships.remove_follower.requested",
-            "Sending remove-follower command to gateway",
+            "Solicitando a remoção do seguidor",
             pk=pk,
             username=profile.username,
             bucket=profile.bucket,
@@ -63,7 +61,7 @@ class RemoveFollowerUseCase:
             logger,
             logging.INFO,
             "relationships.remove_follower.succeeded",
-            "Follower removed and cache updated",
+            "Seguidor removido e cache atualizado",
             pk=pk,
             username=profile.username,
             bucket=profile.bucket,

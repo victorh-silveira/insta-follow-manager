@@ -3,9 +3,79 @@ description: Diretrizes de TDD e cobertura de testes automatizados.
 alwaysApply: true
 ---
 
-# Testes Automatizados (TDD)
+# Testes Automatizados (TDD) — Insta Follow Manager
 
-- Toda nova regra de dominio ou caso de uso deve nascer com testes unitarios em `backend/tests/unit/`.
-- Alteracoes em rotas REST devem ser cobertas por testes de integracao em `backend/tests/integration/`.
-- Sempre executar `python scripts/operations/clean_workspace.py --area python --stage test` antes de concluir uma tarefa.
-- **Zero Comentarios em Testes:** Nao adicionar comentarios inline explicando passos nos testes; o nome do teste e a estrutura Arrange/Act/Assert devem ser autoexplicativos.
+Contrato operacional obrigatorio para concepcao, escrita e execucao de testes automatizados no repositorio **Insta Follow Manager**. Toda alteracao comportamental no backend deve seguir rigorosamente o ciclo **TDD (Test-Driven Development)**, respeitar a segregacao entre testes unitarios e de integracao e concluir com a execucao limpa da suite via `scripts/operations/clean_workspace.py`, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e `.agents/skills/tdd-workflow`.
+
+---
+
+## 1. Principios e Postura de Qualidade
+
+- **Test-First (Red-Green-Refactor):** Nenhuma regra de dominio, caso de uso ou endpoint REST e implementado antes da existencia de um teste automatizado que especifique o comportamento esperado e falhe inicialmente.
+- **Segregacao Estrita da Piramide:** Testes unitarios validam isoladamente regras puras e orquestracao sem I/O; testes de integracao validam fronteiras HTTP, serializacao e persistencia real controlada.
+- **Determinismo e Isolamento:** Testes devem produzir exatamente o mesmo resultado em qualquer ordem de execucao, sem dependencia de rede externa, credenciais reais do Instagram, arquivos locais preexistentes ou relogio nao controlado.
+- **Autoexplicatividade sem Comentarios:** A intencao de cada cenario e comunicada pelo nome descritivo da funcao de teste, docstring concisa e separacao visual limpa entre Arrange, Act e Assert, sem comentarios inline.
+- **Idioma e Higiene Visual:** **PT-BR** obrigatorio em docstrings, mensagens de assercao e documentacao. **Proibido o uso de emojis** em qualquer artefato do repositorio.
+
+---
+
+## 2. Arquitetura da Suite e Mapeamento por Camada
+
+| Nivel de Teste | Diretorio Canonico | Alvo de Validacao | Politica de Dependencias | Criterio de Aceite |
+| :--- | :--- | :--- | :--- | :--- |
+| **Testes Unitarios** | `backend/tests/unit/` | Entidades, objetos de valor (`NameBucket`), regras de dominio em `backend/src/domain/` e casos de uso em `backend/src/application/use_cases/`. | Dubles de teste (fakes, stubs ou mocks) para `InstagramGateway` e `ProfileRepository`; zero `sqlite3`, rede ou filesystem real. | Execucao rapida, isolada e deterministica cobrindo fluxo principal, bordas e excecoes de dominio. |
+| **Testes de Integracao** | `backend/tests/integration/` | Rotas REST (`fastapi`), schemas (`pydantic`) em `backend/src/presentation/` e adapters em `backend/src/infrastructure/`. | Banco SQLite temporario/isolado e cliente HTTP de teste; gateway externo do Instagram simulado na fronteira do adapter. | Status HTTP, contratos JSON, persistencia SQLite e traducao de erros validados de ponta a ponta. |
+
+---
+
+## 3. Hard Gates de Testes e TDD (Inviolaveis)
+
+Nenhuma entrega pode ser considerada concluida se violar qualquer gate abaixo:
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Nascimento via Unitarios** | Toda nova regra de dominio ou caso de uso deve nascer acompanhada de testes unitarios em `backend/tests/unit/`. |
+| **Cobertura de Rotas REST** | Toda criacao ou alteracao em rotas REST deve ser coberta por testes de integracao em `backend/tests/integration/`. |
+| **Comando Obrigatorio de Validacao** | Executar `python scripts/operations/clean_workspace.py --area python --stage test` antes de concluir qualquer tarefa. |
+| **Zero Comentarios em Testes** | 100% proibido adicionar comentarios inline (`#`) explicando passos em `backend/tests/`; o nome do teste e a estrutura Arrange/Act/Assert devem ser autoexplicativos. |
+| **Isolamento de Rede e Segredos** | Proibido realizar chamadas reais a API do Instagram ou depender de `.env`, `session.json` ou bancos `*.db` reais durante os testes. |
+| **Paridade Local e CI** | Todos os testes e criterios de cobertura executados localmente devem refletir integralmente os checks de `.github/workflows/ci.yml` (`precommit-ci-sync`). |
+
+---
+
+## 4. Padrao de Escrita de Testes (Zero Comentarios)
+
+### 4.1 Estrutura Autoexplicativa (Arrange / Act / Assert)
+- **Nomenclatura Semantica:** O nome da funcao de teste deve declarar claramente a unidade testada, o cenario e o resultado esperado (ex.: `test_classificar_name_bucket_retorna_special_quando_nome_inicia_com_simbolo`).
+- **Separacao Visual sem Comentarios:** Organize os blocos **Arrange**, **Act** e **Assert** por meio de linhas em branco e variaveis bem nomeadas. Nunca utilize `# Arrange`, `# Act`, `# Assert` ou qualquer comentario explicativo.
+- **Docstrings Concisas:** Utilize docstrings curtas e objetivas em PT-BR quando agregarem clareza ao contrato validado.
+- **Excecao Tecnica Unica:** Apenas diretivas formais inevitaveis de ferramentas estaticas (como `# type: ignore[...]`) sao toleradas.
+
+### 4.2 Escopo por Diretorio
+- **`backend/tests/unit/`:** Proibido abrir conexoes `sqlite3`, subir aplicacao HTTP completa ou importar clientes externos concretos; injete sempre implementacoes falsas ou dubles das portas `InstagramGateway` e `ProfileRepository`.
+- **`backend/tests/integration/`:** Valide contratos reais das rotas REST (`fastapi` + `pydantic`), codigos de status HTTP, payloads de resposta, propagacao de `request_id` e operacoes reais contra SQLite isolado por teste.
+
+---
+
+## 5. Anti-Padroes Bloqueados em Revisao
+
+Rejeite imediatamente qualquer codigo de teste que apresente:
+
+1. Regra de dominio ou caso de uso adicionado sem testes correspondentes em `backend/tests/unit/`.
+2. Rota REST criada ou modificada sem cobertura em `backend/tests/integration/`.
+3. Tarefa encerrada sem a execucao bem-sucedida de `python scripts/operations/clean_workspace.py --area python --stage test`.
+4. Comentarios inline (`#`) narrando passos de preparacao, execucao ou verificacao dentro de `backend/tests/`.
+5. Testes de unidade acoplados a banco SQLite real, rede externa ou estado global compartilhado entre casos de teste.
+6. Testes frageis baseados em `time.sleep` arbitrario ou dependencia de ordem de execucao.
+
+---
+
+## 6. Protocolo de Execucao (Definition of Done)
+
+Ao implementar ou alterar qualquer comportamento no backend, execute na ordem:
+
+1. **Red:** Escreva o teste unitario em `backend/tests/unit/` (e de integracao em `backend/tests/integration/`, se envolver rotas REST) com nome autoexplicativo, estrutura Arrange/Act/Assert limpa e zero comentarios, confirmando que falha antes da implementacao (`tdd-workflow`).
+2. **Green:** Implemente o codigo minimo necessario respeitando DDD, Clean Architecture, SOLID e zero comentarios em `backend/src/`.
+3. **Refactor:** Elimine duplicacoes e refine nomes mantendo funcoes pequenas e coesas sem quebrar os testes.
+4. **Verificacao Canonica:** Execute `python scripts/operations/clean_workspace.py --area python --stage test` e confirme que todos os testes e validacoes passam sem residuos no workspace.
+5. **Paridade CI:** Garanta que a execucao local esteja alinhada com `.pre-commit-config.yaml` e `.github/workflows/ci.yml` antes de commitar em PT-BR.

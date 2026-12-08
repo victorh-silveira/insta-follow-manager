@@ -3,8 +3,91 @@ description: Padrao obrigatorio de Conventional Commits em PT-BR.
 alwaysApply: true
 ---
 
-# Contrato de Commits (PT-BR)
+# Contrato de Commits (PT-BR) — Insta Follow Manager
 
-- Toda mensagem de commit deve seguir `tipo(escopo): assunto em portugues`.
-- Escopos validos estao definidos em `linters/commitlint.config.mjs`.
-- Assuntos com verbos em ingles (`add`, `fix`, `update`, `remove`, etc.) sao bloqueados pelo commitlint.
+Contrato operacional soberano de versionamento para agentes autonomos de IA e engenheiros no repositorio **Insta Follow Manager**. Toda mensagem de commit deve obedecer estritamente ao padrao Conventional Commits em **PT-BR** e passar sem falhas pela validacao automatica de `linters/commitlint.config.mjs`, tanto no hook local de pre-commit quanto no pipeline `.github/workflows/ci.yml`.
+
+---
+
+## 1. Identidade, Autoridade e Principios
+
+- **SSOT de Validacao:** O arquivo `linters/commitlint.config.mjs` e a fonte unica e soberana para tipos, escopos permitidos e regras de bloqueio; a documentacao complementar reside em `linters/README.md`.
+- **Autoridade de Bloqueio:** Nenhum commit pode ser criado, emendado ou integrado se violar a gramatica `tipo(escopo): assunto em portugues` ou se contiver verbos em ingles no assunto.
+- **Idioma Oficial Estrito:** O assunto, o corpo e o rodape do commit devem ser redigidos exclusivamente em **PT-BR**, com objetividade tecnica e clareza sobre a alteracao realizada.
+- **Higiene Visual:** **Proibido o uso de emojis** em qualquer parte da mensagem de commit ou artefato do repositorio.
+- **Atomicidade e Paridade:** Cada commit deve representar uma unidade logica coesa de mudanca, validada em paridade estrita entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`.
+
+---
+
+## 2. Hard Gates de Versionamento (Inviolaveis)
+
+Nenhum commit pode ser considerado concluido ou aprovado se violar qualquer gate abaixo:
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Sintaxe Canonica** | Toda mensagem de commit deve seguir obrigatoriamente o formato `tipo(escopo): assunto em portugues`. |
+| **Escopos Autorizados** | O `escopo` utilizado deve constar explicitamente na lista definida em `linters/commitlint.config.mjs`. |
+| **Bloqueio de Verbos em Ingles** | Assuntos contendo verbos em ingles (`add`, `fix`, `update`, `remove`, etc.) sao bloqueados pelo `commitlint` e estritamente proibidos. |
+| **Idioma PT-BR** | Toda a descricao do assunto apos `tipo(escopo): ` deve ser escrita em portugues (PT-BR), iniciada por verbo de acao em portugues. |
+| **Zero Emojis** | Proibido inserir emojis no cabecalho, corpo ou rodape da mensagem de commit. |
+| **Protecao de Segredos** | Proibido incluir `.env`, `session.json`, bancos `*.db` ou credenciais reais na area de staging do commit. |
+| **Paridade Pre-Commit e CI** | Todo commit deve passar integralmente pelos hooks locais de `.pre-commit-config.yaml` em paridade com `.github/workflows/ci.yml`. |
+
+---
+
+## 3. Especificacao Canonica do Commit
+
+### 3.1 Estrutura Obrigatoria do Cabecalho
+
+```text
+tipo(escopo): assunto em portugues
+```
+
+- **`tipo`:** Categoria semantica da alteracao definida em `linters/commitlint.config.mjs` (ex.: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `build`).
+- **`(escopo)`:** Modulo, camada ou superficie tecnica afetada, selecionado obrigatoriamente dentre os escopos validos em `linters/commitlint.config.mjs`.
+- **`assunto em portugues`:** Descricao concisa e direta em **PT-BR**, iniciada por verbo de acao no infinitivo ou imperativo em portugues (ex.: `adicionar`, `corrigir`, `refatorar`, `atualizar`, `remover`, `implementar`, `validar`, `padronizar`).
+
+### 3.2 Exemplos Conformes (PT-BR)
+
+```text
+feat(domain): adicionar regra de categorizacao NameBucket pelo full_name
+fix(infrastructure): corrigir traducao de excecao de sessao no adapter instagrapi
+test(application): adicionar testes unitarios para caso de uso de sincronizacao
+ci(linters): alinhar validacao do commitlint entre pre-commit e github actions
+docs(agents): atualizar contrato operacional de arquitetura e commits
+```
+
+---
+
+## 4. Anti-Padroes Bloqueados pelo Commitlint
+
+Rejeite e reescreva imediatamente qualquer mensagem de commit que apresente:
+
+1. **Verbos em Ingles no Assunto:** Qualquer uso de `add`, `fix`, `update`, `remove`, `create`, `delete`, `implement`, `refactor`, `change`, `bump` ou equivalentes em ingles apos `tipo(escopo): `.
+2. **Ausencia de Escopo ou Escopo Invalido:** Cabecalhos sem escopo (`feat: adicionar funcionalidade`) ou utilizando escopo nao declarado em `linters/commitlint.config.mjs`.
+3. **Mistura de Idiomas ou Girias:** Frases hibridas em ingles e portugues ou descricoes informais sem precisao tecnica.
+4. **Mensagens Genericas:** Assuntos vagos como `ajustes gerais`, `correcao de erro`, `atualizacao de codigo` ou `wip`.
+5. **Presenca de Emojis:** Qualquer caractere emoji no titulo, corpo ou rodape do commit.
+
+---
+
+## 5. Fontes Canonicas de Consulta
+
+Antes de formular ou validar mensagens de commit, consulte obrigatoriamente:
+
+- **Contrato Soberano:** `AGENTS.md`
+- **Configuracao Soberana do Linter:** `linters/commitlint.config.mjs`
+- **Documentacao de Linters e Commits:** `linters/README.md`
+- **Configuracao de Hooks Locais:** `.pre-commit-config.yaml`
+- **Pipeline de Integracao Continua:** `.github/workflows/ci.yml`
+
+---
+
+## 6. Protocolo de Execucao (Definition of Done)
+
+Ao preparar e executar qualquer commit no repositorio, siga rigorosamente a ordem abaixo:
+
+1. **Verificacao de Escopo e Regras:** Consulte `linters/commitlint.config.mjs` e `linters/README.md` para confirmar os tipos e escopos validos para os arquivos alterados.
+2. **Auditoria de Staging e Higiene:** Garanta que `.env`, `session.json` e `*.db` nao estejam no staging, que `.env.example` esteja atualizado caso novas variaveis tenham sido criadas, e que `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/` possuam zero comentarios proibidos.
+3. **Redacao da Mensagem:** Escreva o cabecalho no formato `tipo(escopo): assunto em portugues`, utilizando verbo de acao em PT-BR e zero emojis.
+4. **Validacao Local em Paridade com CI:** Execute os hooks de `.pre-commit-config.yaml` (incluindo `commitlint` e `scripts/operations/clean_workspace.py`) assegurando conformidade total com `.github/workflows/ci.yml` antes de concluir o commit.

@@ -1,4 +1,4 @@
-"""Unit tests for InstagrapiGateway using a fake instagrapi Client."""
+"""Testes de integração do adaptador com arquivos de sessão e cliente simulado."""
 
 from pathlib import Path
 from types import SimpleNamespace

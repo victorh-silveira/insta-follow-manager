@@ -1,4 +1,4 @@
-"""Unit tests for application use cases using in-memory test doubles."""
+"""Testes de casos de uso com repositório e gateway em memória."""
 
 import pytest
 
@@ -109,7 +109,7 @@ class FakeInstagramGateway(InstagramGateway):
             GatewayProfile(pk="2", username="x_artur", full_name="Artur Lima"),
             GatewayProfile(pk="3", username="b_andre", full_name="André Costa"),
             GatewayProfile(pk="4", username="studio3d", full_name="3D Studio"),
-            GatewayProfile(pk="5", username="lua_star", full_name="✨ Lua"),
+            GatewayProfile(pk="5", username="lua_star", full_name="# Lua"),
         ]
 
     def fetch_followers(self) -> list[GatewayProfile]:
@@ -218,7 +218,7 @@ def test_list_profiles_all_bucket_and_invalid_bucket() -> None:
     all_res = use_case.execute(list_type=RelationshipListType.FOLLOWING, bucket="ALL")
     assert len(all_res.profiles) == 5
 
-    with pytest.raises(ValueError, match="Unsupported bucket filter"):
+    with pytest.raises(ValueError, match="Filtro de categoria inválido"):
         use_case.execute(list_type=RelationshipListType.FOLLOWING, bucket="INVALID")
 
 

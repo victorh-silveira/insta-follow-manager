@@ -48,7 +48,7 @@ COPY --chown=appuser:appgroup backend/src ./src
 
 RUN mkdir -p /app/data && chown -R appuser:appgroup /app/data
 
-USER appuser
+USER ${APP_UID}:${APP_GID}
 
 EXPOSE 8000
 

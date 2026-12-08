@@ -3,9 +3,86 @@ description: Padroes gerais de engenharia, qualidade e paridade Pre-Commit x CI/
 alwaysApply: true
 ---
 
-# Engenharia e Paridade Local <-> CI
+# Engenharia Senior e Paridade Local / CI — Insta Follow Manager
 
-- Qualquer alteracao deve manter paridade entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml` atraves de `scripts/operations/clean_workspace.py`.
-- Nunca commitar arquivos `.env`, `session.json`, bancos `*.db` ou segredos reais.
-- Manter `.env.example` atualizado sempre que novas variaveis de ambiente forem introduzidas.
-- **Zero Comentarios em `src` e `infra`:** E 100% proibido adicionar comentarios explicativos ou decorativos (`#`, `//`, `/* */`) em arquivos de codigo-fonte, testes, scripts e infraestrutura (`backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/`, `infra/`). Use nomes autoexplicativos e docstrings concisas; apenas diretivas tecnicas obrigatorias (`# type: ignore[...]`, `# syntax=...`, `# hadolint ignore=...`, `eslint-disable-next-line`, shebangs `#!/...`) sao toleradas quando inevitaveis.
+Contrato operacional obrigatorio para qualquer alteracao de codigo, automacao, configuracao ou pipeline no repositorio **Insta Follow Manager**. Toda entrega deve garantir higiene estrita de repositorio, protecao absoluta de segredos, codigo autoexplicativo sem comentarios e paridade integral entre validacoes locais e integracao continua, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e `.agents/skills/precommit-ci-sync`.
+
+---
+
+## 1. Principios e Postura de Engenharia
+
+- **Paridade Deterministica (Local e CI):** O que passa localmente deve passar no CI sem surpresas; qualquer ajuste de lint, teste, build ou limpeza deve permanecer sincronizado entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml` por meio de `scripts/operations/clean_workspace.py`.
+- **Seguranca por Padrao (Zero Vazamento):** Credenciais reais, tokens de sessao e bancos de dados locais nunca entram no historico Git; toda configuracao parametrizavel e declarada de forma segura em `.env.example`.
+- **Clareza Estrutural sem Comentarios:** O codigo-fonte, testes, scripts e arquivos de infraestrutura comunicam intencao exclusivamente por meio de nomenclatura semantica, funcoes pequenas de responsabilidade unica e docstrings concisas.
+- **Idioma e Higiene Visual:** **PT-BR** obrigatorio em docstrings, documentacao tecnica, logs operacionais e mensagens de commit. **Proibido o uso de emojis** em qualquer artefato do repositorio.
+
+---
+
+## 2. Hard Gates de Engenharia e Seguranca (Inviolaveis)
+
+Nenhuma entrega pode ser considerada concluida se violar qualquer gate abaixo:
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Paridade Pre-Commit / Makefile / CI** | Toda alteracao em checks, linters, testes ou automacao deve manter paridade estrita entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml` atraves de `scripts/operations/clean_workspace.py`. |
+| **Protecao de Segredos e Estado Local** | Proibido commitar `.env`, `session.json`, bancos `*.db` ou qualquer credencial/segredo real no repositorio. |
+| **Sincronizacao de `.env.example`** | Sempre que uma nova variavel de ambiente for introduzida, alterada ou removida no codigo ou na infra, `.env.example` deve ser atualizado na mesma entrega. |
+| **Zero Comentarios (`src` e `infra`)** | 100% proibido escrever comentarios explicativos ou decorativos (`#`, `//`, `/* */`) em `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/`. |
+| **Codigo Modular e Sem Duplicacao** | Funcoes pequenas, responsabilidade unica, zero duplicacao de logica e aderencia estrita a DDD, Clean Architecture, SOLID e TDD. |
+| **Sincronizacao Documental** | Alteracoes em padroes de engenharia, automacao ou variaveis de ambiente exigem atualizacao correspondente em `docs/engineering-standards.md` e `AGENTS.md`. |
+
+---
+
+## 3. Matriz de Paridade Operacional (Local / CI)
+
+| Artefato | Papel no Ecossistema | Regra de Sincronizacao |
+| :--- | :--- | :--- |
+| **`.pre-commit-config.yaml`** | Gate local executado antes de cada commit para bloquear violacoes de lint, formatacao, comentarios proibidos, segredos e commitlint. | Deve espelhar exatamente os mesmos linters, regras e versoes exigidos no pipeline remoto. |
+| **`Makefile`** | Interface canonica de comandos locais para desenvolvimento, verificacao de qualidade, testes, build e limpeza. | Deve expor alvos alinhados aos jobs do CI e delegar higiene de workspace ao script canonico. |
+| **`.github/workflows/ci.yml`** | Pipeline soberano de validacao continua no GitHub Actions. | Deve executar os mesmos checks definidos no `Makefile` e no `.pre-commit-config.yaml`, sem regras divergentes. |
+| **`scripts/operations/clean_workspace.py`** | Orquestrador canonico de higiene e verificacao de consistencia operacional entre ambiente local e CI. | Deve ser mantido integro e atualizado sempre que novos artefatos temporarios, checks ou etapas de sincronizacao forem adicionados. |
+| **`.env.example`** | Contrato documentado de todas as variaveis de ambiente esperadas pelo backend, frontend e containers. | Deve listar todas as chaves obrigatorias e opcionais com valores ficticios/seguros, sem segredos reais. |
+
+---
+
+## 4. Politica de Codigo Autoexplicativo (Zero Comentarios)
+
+### 4.1 Escopo de Bloqueio Total
+E estritamente proibido inserir comentarios (`#`, `//`, `/* */`) nos seguintes diretorios:
+- `backend/src/`
+- `backend/tests/`
+- `frontend/src/`
+- `scripts/`
+- `infra/`
+
+### 4.2 Mecanismos Permitidos para Expressividade
+- Nomes explicitos de modulos, classes, funcoes, metodos, variaveis e constantes que revelem intencao sem necessidade de explicacao lateral.
+- Decomposicao de fluxos complexos em funcoes pequenas e coesas.
+- Docstrings concisas e objetivas em modulos, classes e funcoes publicas.
+
+### 4.3 Excecoes Tecnicas Toleradas (Somente Quando Inevitaveis)
+Apenas diretivas formais exigidas por compiladores, interpretadores, linters ou analisadores estaticos sao permitidas:
+- `# type: ignore[...]`
+- `# syntax=...`
+- `# hadolint ignore=...`
+- `eslint-disable-next-line`
+- Shebangs na primeira linha de scripts executaveis (`#!/...`)
+
+---
+
+## 5. Protecao de Segredos e Artefatos Efemeros
+
+- **Arquivos Bloqueados no Controle de Versao:** `.env`, `session.json`, `*.db` e quaisquer arquivos contendo credenciais, cookies de sessao ou chaves privadas devem permanecer ignorados pelo Git e ausentes de commits.
+- **Gestao de Variaveis de Ambiente:** Toda nova variavel lida pela aplicacao, testes ou `docker-compose.yml` exige entrada correspondente em `.env.example` antes da conclusao da tarefa.
+
+---
+
+## 6. Anti-Padroes Bloqueados em Revisao
+
+Rejeite imediatamente qualquer entrega que apresente:
+
+1. Alteracao em `.github/workflows/ci.yml`, `Makefile` ou `.pre-commit-config.yaml` sem manter a paridade via `scripts/operations/clean_workspace.py`.
+2. Inclusao ou rastreamento acidental de `.env`, `session.json`, arquivos `*.db` ou segredos reais no Git.
+3. Introducao de variavel de ambiente no codigo ou Docker Compose sem atualizacao simultanea de `.env.example`.
+4. Qualquer comentario explicativo, todo/fixme ou bloco comentado (`#`, `//`, `/* */`) em `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` ou `infra/`.
+5. Funcoes extensas, nomes genericos (`data`, `temp`, `helper`, `process`) usados como muleta para explicar logica opaca ou duplicacao de codigo entre modulos.

@@ -1,4 +1,4 @@
-"""Instagrapi-backed Instagram gateway adapter."""
+"""Adaptador do Instagram baseado em instagrapi."""
 
 import logging
 from pathlib import Path
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 class InstagrapiGateway(InstagramGateway):
-    """Communicates with Instagram Private API via instagrapi with session caching."""
+    """Acessa a API do Instagram com reaproveitamento de sessão."""
 
     def __init__(
         self,
@@ -69,7 +69,7 @@ class InstagrapiGateway(InstagramGateway):
                 logger,
                 logging.INFO,
                 "gateway.instagrapi.session_resumed",
-                "Resumed cached Instagram session",
+                "Sessão do Instagram restaurada",
                 username=self._account.username,
             )
             return self._account
@@ -78,7 +78,7 @@ class InstagrapiGateway(InstagramGateway):
                 logger,
                 logging.WARNING,
                 "gateway.instagrapi.session_invalid",
-                "Cached Instagram session is invalid or expired",
+                "Sessão armazenada inválida ou expirada",
                 error_type=type(exc).__name__,
             )
             self._authenticated = False
@@ -113,7 +113,7 @@ class InstagrapiGateway(InstagramGateway):
                     logger,
                     logging.INFO,
                     "gateway.instagrapi.session_loaded",
-                    "Loaded device settings from session file",
+                    "Configurações do dispositivo carregadas do arquivo de sessão",
                 )
 
             if session_id:
@@ -135,7 +135,7 @@ class InstagrapiGateway(InstagramGateway):
                 logger,
                 logging.INFO,
                 "gateway.instagrapi.authenticated",
-                "Authenticated with Instagram",
+                "Autenticação no Instagram concluída",
                 username=self._account.username,
             )
             return self._account
@@ -145,7 +145,7 @@ class InstagrapiGateway(InstagramGateway):
                 logger,
                 logging.WARNING,
                 "gateway.instagrapi.two_factor_required",
-                "Instagram 2FA verification code required",
+                "O Instagram exige o segundo fator de autenticação",
             )
             raise TwoFactorRequiredError(
                 "Codigo de verificacao em duas etapas (2FA) necessario."
@@ -156,7 +156,7 @@ class InstagrapiGateway(InstagramGateway):
                 logger,
                 logging.WARNING,
                 "gateway.instagrapi.challenge_required",
-                "Instagram security challenge code required",
+                "O Instagram exige um código de segurança",
             )
             raise
         except ChallengeRequired as exc:
@@ -165,24 +165,24 @@ class InstagrapiGateway(InstagramGateway):
                 logger,
                 logging.WARNING,
                 "gateway.instagrapi.challenge_required",
-                "Instagram security challenge required",
+                "O Instagram exige confirmação de segurança",
             )
             raise ChallengeRequiredError(
                 "Instagram solicitou confirmacao de seguranca (Checkpoint). "
                 "Informe o codigo enviado por e-mail/SMS ou use o login via Session ID."
             ) from exc
         except LoginRequired as exc:
-            raise GatewayAuthError(f"Credenciais ou sessao invalidas no Instagram: {exc}") from exc
+            raise GatewayAuthError("Credenciais ou sessao invalidas no Instagram.") from exc
         except PleaseWaitFewMinutes as exc:
             emit_event(
                 logger,
                 logging.WARNING,
                 "gateway.instagrapi.rate_limited",
-                "Instagram rate limit hit during login",
+                "Limite de requisições atingido durante a autenticação",
             )
-            raise RateLimitError(f"Instagram rate limit hit during login: {exc}") from exc
+            raise RateLimitError("Limite de requisições atingido durante a autenticação.") from exc
         except Exception as exc:
-            raise GatewayError(f"Failed to authenticate with Instagram: {exc}") from exc
+            raise GatewayError("Falha ao autenticar no Instagram.") from exc
 
     def _build_auth_account(
         self,
@@ -257,9 +257,9 @@ class InstagrapiGateway(InstagramGateway):
             raw_users = self._client.user_following(user_id, use_cache=False, amount=0)
             return [self._map_user(user) for user in raw_users.values()]
         except PleaseWaitFewMinutes as exc:
-            raise RateLimitError(f"Instagram rate limit hit while fetching following: {exc}") from exc
+            raise RateLimitError("Limite de consultas de contas seguidas atingido.") from exc
         except Exception as exc:
-            raise GatewayError(f"Error fetching following list: {exc}") from exc
+            raise GatewayError("Falha ao consultar contas seguidas.") from exc
 
     def fetch_followers(self) -> list[GatewayProfile]:
         self._ensure_authenticated()
@@ -280,7 +280,7 @@ class InstagrapiGateway(InstagramGateway):
                     merged.setdefault(profile.pk, profile)
             except PleaseWaitFewMinutes as exc:
                 raise RateLimitError(
-                    f"Instagram rate limit hit while fetching followers ({source_name}): {exc}"
+                    f"Limite de consultas de seguidores atingido ({source_name})."
                 ) from exc
             except Exception as exc:
                 last_error = exc
@@ -288,13 +288,13 @@ class InstagrapiGateway(InstagramGateway):
                     logger,
                     logging.WARNING,
                     "gateway.instagrapi.followers_source_failed",
-                    "Follower source failed; trying remaining source",
+                    "Falha ao consultar seguidores pela fonte selecionada",
                     source=source_name,
-                    error=str(exc),
+                    error_type=type(exc).__name__,
                 )
 
         if not succeeded:
-            raise GatewayError(f"Error fetching followers list: {last_error}") from last_error
+            raise GatewayError("Falha ao consultar seguidores.") from last_error
 
         return list(merged.values())
 
@@ -303,20 +303,18 @@ class InstagrapiGateway(InstagramGateway):
         try:
             self._client.user_unfollow(int(pk))
         except PleaseWaitFewMinutes as exc:
-            raise RateLimitError(f"Instagram rate limit hit while unfollowing {pk}: {exc}") from exc
+            raise RateLimitError(f"Limite atingido ao deixar de seguir o perfil {pk}.") from exc
         except Exception as exc:
-            raise GatewayError(f"Error unfollowing user {pk}: {exc}") from exc
+            raise GatewayError(f"Falha ao deixar de seguir o perfil {pk}.") from exc
 
     def remove_follower(self, pk: str) -> None:
         self._ensure_authenticated()
         try:
             self._client.user_remove_follower(str(pk))
         except PleaseWaitFewMinutes as exc:
-            raise RateLimitError(
-                f"Instagram rate limit hit while removing follower {pk}: {exc}"
-            ) from exc
+            raise RateLimitError(f"Limite atingido ao remover o seguidor {pk}.") from exc
         except Exception as exc:
-            raise GatewayError(f"Error removing follower {pk}: {exc}") from exc
+            raise GatewayError(f"Falha ao remover o seguidor {pk}.") from exc
 
     @staticmethod
     def _map_user(user: Any) -> GatewayProfile:

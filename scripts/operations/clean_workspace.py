@@ -1,4 +1,4 @@
-"""Orquestrador unico bidirecional por tecnologia (Pre-Commit, Makefile e CI/CD)."""
+"""Verificações compartilhadas pelo pre-commit, Makefile e CI."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ _SENSITIVE_KEY_RE = re.compile(r"(password|secret|token|api_key|private_key)\s*[
 
 
 def resolve_backend_python() -> str:
-    """Resolve Python executable preferring the matching OS backend venv interpreter."""
+    """Seleciona o interpretador do ambiente virtual do backend para o sistema atual."""
     if sys.platform == "win32":
         candidates = [BACKEND_DIR / ".venv" / "Scripts" / "python.exe"]
     else:
@@ -34,14 +34,17 @@ def resolve_backend_python() -> str:
 
 
 def run_cmd(cmd: list[str], cwd: Path) -> int:
-    """Execute a subprocess and stream output directly."""
+    """Executa um processo com saída direta no terminal."""
     print(f"[clean_workspace] ({cwd.name}) -> {' '.join(cmd)}")
-    completed = subprocess.run(cmd, cwd=str(cwd), check=False)
-    return completed.returncode
+    try:
+        return subprocess.run(cmd, cwd=str(cwd), check=False).returncode
+    except OSError as exc:
+        print(f"Falha ao executar {cmd[0]}: {exc}")
+        return 1
 
 
 def iter_project_files(*extensions: str) -> list[Path]:
-    """Collect project files matching extensions while skipping vendor/cache dirs."""
+    """Lista os arquivos do projeto pelas extensões solicitadas."""
     matched: list[Path] = []
     for path in ROOT_DIR.rglob("*"):
         if any(part in IGNORED_DIRS for part in path.parts):
@@ -58,25 +61,18 @@ def _node_bin(name: str) -> str:
 def run_python(stage: str, coverage_fail_under: int) -> int:
     py = resolve_backend_python()
     if stage == "lint":
-        if shutil.which("ruff"):
-            rc = run_cmd(["ruff", "check", "src", "tests"], BACKEND_DIR)
-            return rc or run_cmd(["ruff", "format", "--check", "src", "tests"], BACKEND_DIR)
-        return run_cmd([py, "-m", "compileall", "-q", "src", "tests"], BACKEND_DIR)
+        rc = run_cmd([py, "-m", "ruff", "check", "src", "tests"], BACKEND_DIR)
+        return rc or run_cmd([py, "-m", "ruff", "format", "--check", "src", "tests"], BACKEND_DIR)
 
     if stage == "validate":
         return run_cmd([py, "-m", "compileall", "-q", "src", "tests"], BACKEND_DIR)
 
     if stage == "security":
-        if shutil.which("gitleaks"):
-            cmd = ["gitleaks", "detect", "--source", ".", "--config", ".gitleaks.toml"]
-            if not (ROOT_DIR / ".git").exists():
-                cmd.append("--no-git")
-            rc = run_cmd(cmd, ROOT_DIR)
-            if rc != 0:
-                return rc
-        if shutil.which("bandit"):
-            return run_cmd(["bandit", "-r", "src", "-ll"], BACKEND_DIR)
-        return 0
+        cmd = ["gitleaks", "detect", "--redact", "--source", ".", "--config", ".gitleaks.toml"]
+        if not (ROOT_DIR / ".git").exists():
+            cmd.append("--no-git")
+        rc = run_cmd(cmd, ROOT_DIR)
+        return rc or run_cmd([py, "-m", "bandit", "-r", "src", "-ll"], BACKEND_DIR)
 
     if stage == "test":
         cmd = [py, "-m", "pytest", "--cov=src", "--cov-report=term-missing"]
@@ -372,6 +368,7 @@ def main() -> int:
             "shell",
             "json",
             "yaml",
+            "workflows",
             "all",
         ],
     )
@@ -382,6 +379,11 @@ def main() -> int:
     )
     parser.add_argument("--coverage-fail-under", type=int, default=100)
     args = parser.parse_args()
+
+    if args.area == "workflows":
+        if args.stage != "lint":
+            parser.error("A área workflows aceita apenas a etapa lint.")
+        return run_cmd(["actionlint", ".github/workflows/ci.yml"], ROOT_DIR)
 
     dispatch = {
         "python": lambda: run_python(args.stage, args.coverage_fail_under),

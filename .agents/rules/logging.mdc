@@ -3,10 +3,76 @@ description: Padroes de logging semantico estruturado, rastreabilidade e seguran
 alwaysApply: true
 ---
 
-# Logging Semantico Estruturado
+# Logging Semantico Estruturado — Insta Follow Manager
 
-- Todos os logs devem sair em `stdout` via `SemanticJsonFormatter` (`LOG_FORMAT=json`) ou `SemanticConsoleFormatter` (`LOG_FORMAT=console`), sem arquivos `.log` locais.
-- Usar `emit_event(logger, level, event, message, **fields)` com nomes de eventos em `dominio.acao.resultado` (ex.: `relationships.unfollow.succeeded`, `http.request.completed`).
-- Zero emojis em mensagens de log.
-- Nunca registrar senhas, cookies ou tokens (chaves sensiveis sao automaticamente mascaradas pelo formatter).
-- Propagar `request_id` via `RequestLoggingMiddleware` e `contextvars`.
+Contrato operacional obrigatorio para emissao de logs, rastreabilidade distribuida de requisicoes e protecao de dados sensiveis no repositorio **Insta Follow Manager**. Toda instrumentacao de observabilidade no backend deve obedecer estritamente a este padrao, em conformidade com `AGENTS.md` e `docs/engineering-standards.md`.
+
+---
+
+## 1. Principios e Postura de Observabilidade
+
+- **Saida Padronizada em `stdout`:** Logs da aplicacao sao emitidos exclusivamente na saida padrao (`stdout`), adequados para coleta nativa em containers Docker e ambientes CI, sem gravacao de arquivos `.log` locais no sistema de arquivos.
+- **Estrutura Semantica Uniforme:** Todo registro de log deve ser estruturado via `emit_event(...)` com taxonomia deterministica `dominio.acao.resultado`, permitindo filtragem, correlacao e diagnostico sem parsing ad-hoc de texto livre.
+- **Correlacao Ponta a Ponta (`request_id`):** Cada requisicao HTTP recebe e propaga um identificador unico (`request_id`) por meio de `RequestLoggingMiddleware` e `contextvars`, vinculando automaticamente todos os eventos emitidos ao longo do ciclo de vida da requisicao.
+- **Seguranca e Privacidade por Padrao:** Credenciais, cookies de sessao e tokens nunca devem ser passados ou expostos em mensagens ou campos de log; o formatter aplica mascaramento automatico sobre chaves sensiveis como camada adicional de defesa.
+- **Higiene Visual e Idioma:** Mensagens descritivas e documentacao seguem **PT-BR**, com **zero emojis** em qualquer evento ou mensagem de log.
+
+---
+
+## 2. Hard Gates de Logging e Seguranca (Inviolaveis)
+
+Nenhuma alteracao de codigo ou infraestrutura pode ser considerada concluida se violar qualquer gate abaixo:
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Saida Exclusiva em `stdout`** | Todos os logs devem sair em `stdout` via `SemanticJsonFormatter` (`LOG_FORMAT=json`) ou `SemanticConsoleFormatter` (`LOG_FORMAT=console`); proibido criar ou gravar arquivos `.log` locais. |
+| **Emissao Canonica (`emit_event`)** | Toda emissao de log estruturado deve utilizar `emit_event(logger, level, event, message, **fields)` em vez de chamadas soltas com strings nao estruturadas. |
+| **Taxonomia de Eventos** | Todo nome de `event` deve seguir estritamente o padrao `dominio.acao.resultado` (ex.: `relationships.unfollow.succeeded`, `http.request.completed`). |
+| **Propagacao de `request_id`** | O contexto da requisicao deve propagar `request_id` obrigatoriamente via `RequestLoggingMiddleware` e `contextvars`. |
+| **Protecao de Segredos em Logs** | Nunca registrar senhas, cookies, credenciais do Instagram ou tokens em mensagens ou campos extras; chaves sensiveis permanecem sujeitas ao mascaramento automatico do formatter. |
+| **Zero Emojis em Logs** | Proibido incluir qualquer emoji em mensagens, eventos ou campos de log. |
+| **Zero Comentarios no Codigo** | Proibido adicionar comentarios (`#`) ao instrumentar logs em `backend/src/` e `backend/tests/`. |
+
+---
+
+## 3. Especificacao Tecnica e Contrato de Eventos
+
+### 3.1 Formatos de Saida (`LOG_FORMAT`)
+- **`LOG_FORMAT=json` (`SemanticJsonFormatter`):** Formato estruturado em JSON para execucao em containers, ambientes integrados e coleta automatizada.
+- **`LOG_FORMAT=console` (`SemanticConsoleFormatter`):** Formato legivel para desenvolvimento local e diagnostico interativo, mantendo os mesmos campos semanticos e mascaramento de dados sensiveis.
+- **Proibicao de Arquivos Locais:** Handlers de arquivo (`FileHandler`, `RotatingFileHandler` ou redirecionamentos para `*.log`) sao bloqueados; a coleta de logs ocorre exclusivamente via `stdout`.
+
+### 3.2 Assinatura e Taxonomia de `emit_event`
+```python
+emit_event(logger, level, event, message, **fields)
+```
+- **`event`:** Identificador canonico em tres segmentos separados por ponto no formato `dominio.acao.resultado`, em letras minusculas e sem espacos (ex.: `relationships.unfollow.succeeded`, `http.request.completed`).
+- **`message`:** Descricao objetiva do ocorrido em texto limpo, sem emojis e sem interpolacao de segredos.
+- **`**fields`:** Metadados estruturados de contexto (identificadores nao sensiveis, contagens, status, duracao) necessarios para rastreabilidade operacional.
+
+### 3.3 Rastreabilidade e Sanitizacao
+- **Correlacao via `contextvars`:** `RequestLoggingMiddleware` inicializa e vincula o `request_id` ao contexto assincrono via `contextvars`, garantindo que camadas internas (`application` e `infrastructure`) herdem o identificador sem acoplar assinaturas de dominio a objetos HTTP.
+- **Mascaramento de Dados Sensiveis:** Chaves sensiveis (senhas, cookies, tokens, segredos de sessao) sao mascaradas automaticamente pelo formatter, mas o codigo chamador continua proibido de enviar credenciais ou payloads brutos de autenticacao para `emit_event`.
+
+---
+
+## 4. Anti-Padroes Bloqueados em Revisao
+
+Rejeite imediatamente qualquer implementacao que apresente:
+
+1. Uso de `print(...)` para telemetria operacional ou configuracao de handlers gravando em arquivos `*.log`.
+2. Chamadas diretas a `logger.info(f"...")` com dados dinamicos concatenados na string em vez de `emit_event(logger, level, event, message, **fields)`.
+3. Nomes de eventos fora da gramatica `dominio.acao.resultado` (ex.: `unfollow_ok`, `erro_api`, `RequestCompleted`).
+4. Inclusao de senhas, `session.json`, cookies, headers de autorizacao ou tokens em `message` ou `**fields`.
+5. Quebra ou perda de contexto do `request_id` gerenciado por `RequestLoggingMiddleware` e `contextvars`.
+6. Presenca de emojis ou comentarios explicativos (`#`) junto as chamadas de logging.
+
+---
+
+## 5. Fontes Canonicas e Protocolo de Execucao
+
+Antes de instrumentar novos fluxos ou alterar formatters/middlewares de log, consulte `AGENTS.md` e `docs/engineering-standards.md`. Ao concluir qualquer alteracao:
+
+1. Confirme que todos os novos eventos usam `emit_event(logger, level, event, message, **fields)` com `event` no padrao `dominio.acao.resultado`.
+2. Verifique a compatibilidade de saida em `stdout` tanto com `LOG_FORMAT=json` (`SemanticJsonFormatter`) quanto com `LOG_FORMAT=console` (`SemanticConsoleFormatter`).
+3. Valide por meio de testes automatizados (`pytest`) que o `request_id` e propagado via `RequestLoggingMiddleware` / `contextvars` e que campos sensiveis sao mascarados sem vazar credenciais.

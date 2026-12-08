@@ -1,4 +1,4 @@
-"""Use case for listing profiles filtered by relationship type and alphabetical bucket."""
+"""Consulta de perfis por relacionamento e categoria."""
 
 import logging
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class ListProfilesByBucketUseCase:
-    """Returns alphabetically sorted profiles and bucket counts for triage UI."""
+    """Fornece perfis ordenados e contagens por categoria."""
 
     def __init__(self, repository: ProfileRepository) -> None:
         self._repository = repository
@@ -25,7 +25,7 @@ class ListProfilesByBucketUseCase:
         bucket: str | None = None,
         search: str | None = None,
     ) -> ListProfilesResultDTO:
-        """Filter and sort profiles by display name bucket and optional search query."""
+        """Filtra pelo nome de exibição e pela busca opcional."""
         normalized_bucket = self._normalize_bucket(bucket)
         cleaned_search = search.strip() if search else None
         profiles = self._repository.find_by_filter(
@@ -42,7 +42,7 @@ class ListProfilesByBucketUseCase:
             logger,
             logging.DEBUG,
             "relationships.list.queried",
-            "Queried profiles by bucket",
+            "Consulta de perfis por categoria concluída",
             list_type=list_type.value,
             bucket=normalized_bucket or "ALL",
             has_search=bool(cleaned_search),
@@ -62,5 +62,5 @@ class ListProfilesByBucketUseCase:
             return None
         candidate = bucket.upper()
         if candidate not in ALL_BUCKETS:
-            raise ValueError(f"Unsupported bucket filter: {bucket!r}")
+            raise ValueError(f"Filtro de categoria inválido: {bucket!r}")
         return candidate

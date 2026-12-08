@@ -1,10 +1,10 @@
-"""Pydantic response schemas for the REST API."""
+"""Esquemas de dados da API REST."""
 
 from pydantic import BaseModel
 
 
 class ProfileResponse(BaseModel):
-    """Serialized Instagram profile returned to the frontend."""
+    """Perfil serializado para o frontend."""
 
     pk: str
     username: str
@@ -17,7 +17,7 @@ class ProfileResponse(BaseModel):
 
 
 class SyncResponse(BaseModel):
-    """Response payload after syncing Instagram relationships."""
+    """Resposta da sincronização de relacionamentos."""
 
     total_profiles: int
     following_count: int
@@ -27,7 +27,7 @@ class SyncResponse(BaseModel):
 
 
 class ListProfilesResponse(BaseModel):
-    """Response payload for filtered relationship listings."""
+    """Resposta da consulta de perfis filtrados."""
 
     profiles: list[ProfileResponse]
     bucket_counts: dict[str, int]
@@ -35,7 +35,7 @@ class ListProfilesResponse(BaseModel):
 
 
 class UnfollowResponse(BaseModel):
-    """Response payload after an unfollow action."""
+    """Resposta da operação de deixar de seguir."""
 
     pk: str
     username: str
@@ -45,7 +45,7 @@ class UnfollowResponse(BaseModel):
 
 
 class RemoveFollowerResponse(BaseModel):
-    """Response payload after a remove-follower action."""
+    """Resposta da remoção de um seguidor."""
 
     pk: str
     username: str
@@ -54,7 +54,7 @@ class RemoveFollowerResponse(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    """Credentials payload sent from the frontend login form."""
+    """Credenciais enviadas pelo formulário de autenticação."""
 
     username: str = ""
     password: str = ""
@@ -64,7 +64,7 @@ class LoginRequest(BaseModel):
 
 
 class AuthStatusResponse(BaseModel):
-    """Authenticated Instagram session status."""
+    """Estado da sessão autenticada."""
 
     authenticated: bool
     gateway_mode: str
@@ -80,14 +80,14 @@ class AuthStatusResponse(BaseModel):
 
 
 class BucketCountResponse(BaseModel):
-    """Serialized bucket distribution entry."""
+    """Total de perfis em uma categoria."""
 
     bucket: str
     count: int
 
 
 class RelationshipAnalyticsResponse(BaseModel):
-    """Aggregated analytics payload for the home dashboard."""
+    """Indicadores agregados para o painel inicial."""
 
     total_cached: int
     following_count: int

@@ -1,4 +1,4 @@
-"""Lightweight semantic event logger helper using Python stdlib logging."""
+"""Emissão de eventos semânticos com a biblioteca padrão."""
 
 import logging
 from typing import Any
@@ -11,5 +11,5 @@ def emit_event(
     message: str,
     **fields: Any,
 ) -> None:
-    """Emit a structured semantic log event with domain context fields."""
+    """Registra um evento estruturado com seus campos de contexto."""
     logger.log(level, message, extra={"event": event, "fields": fields})

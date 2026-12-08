@@ -1,4 +1,4 @@
-"""In-memory mock Instagram gateway for safe local development and testing."""
+"""Simulação em memória do Instagram para desenvolvimento e testes."""
 
 from src.domain.gateways.instagram_gateway import (
     AuthAccount,
@@ -30,7 +30,7 @@ _INITIAL_FOLLOWING: list[GatewayProfile] = [
     GatewayProfile(pk="121", username="zeca.loja", full_name="Zeca Store", is_verified=False),
     GatewayProfile(pk="122", username="3dstudio.br", full_name="3D Studio Brasil", is_verified=False),
     GatewayProfile(pk="123", username="007tech", full_name="007 Tech News", is_verified=True),
-    GatewayProfile(pk="124", username="lua_mistica", full_name="✨ Lua Mística", is_verified=False),
+    GatewayProfile(pk="124", username="lua_mistica", full_name="# Lua Mística", is_verified=False),
     GatewayProfile(pk="125", username="dev_anon", full_name="_dev_carlos", is_verified=False),
     GatewayProfile(pk="126", username="sem_nome_aqui", full_name="", is_verified=False),
 ]
@@ -49,7 +49,7 @@ _INITIAL_FOLLOWERS: list[GatewayProfile] = [
 
 
 class MockInstagramGateway(InstagramGateway):
-    """Stateful mock gateway that simulates Instagram following/followers & unfollow."""
+    """Simula seguidores, contas seguidas e alterações de vínculo."""
 
     def __init__(self) -> None:
         self._following: dict[str, GatewayProfile] = {p.pk: p for p in _INITIAL_FOLLOWING}

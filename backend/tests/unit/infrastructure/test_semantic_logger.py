@@ -1,4 +1,4 @@
-"""Unit tests for semantic structured logging and context correlation."""
+"""Testes de logging estruturado e correlação de contexto."""
 
 import json
 import logging

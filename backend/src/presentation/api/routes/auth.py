@@ -1,4 +1,4 @@
-"""REST endpoints for Instagram authentication and session lifecycle."""
+"""Rotas de autenticação e sessão do Instagram."""
 
 from dataclasses import asdict
 
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def get_auth_status(
     use_case: GetAuthStatusUseCase = Depends(get_auth_status_use_case),
 ) -> AuthStatusResponse:
-    """Return active Instagram session status."""
+    """Consulta a sessão ativa."""
     return AuthStatusResponse(**asdict(use_case.execute()))
 
 
@@ -32,7 +32,7 @@ def login_instagram(
     payload: LoginRequest,
     use_case: LoginInstagramUseCase = Depends(get_login_use_case),
 ) -> AuthStatusResponse:
-    """Authenticate against Instagram API and persist session.json."""
+    """Autentica no Instagram e persiste a sessão."""
     result = use_case.execute(
         username=payload.username,
         password=payload.password,
@@ -47,5 +47,5 @@ def login_instagram(
 def logout_instagram(
     use_case: LogoutInstagramUseCase = Depends(get_logout_use_case),
 ) -> AuthStatusResponse:
-    """Clear active Instagram session."""
+    """Encerra a sessão ativa."""
     return AuthStatusResponse(**asdict(use_case.execute()))

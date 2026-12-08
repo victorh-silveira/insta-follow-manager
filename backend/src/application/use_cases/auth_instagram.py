@@ -1,4 +1,4 @@
-"""Use cases for Instagram authentication and session management."""
+"""Casos de uso de autenticação e sessão do Instagram."""
 
 import logging
 
@@ -26,7 +26,7 @@ def _to_dto(account: AuthAccount, gateway_mode: str) -> AuthStatusDTO:
 
 
 class GetAuthStatusUseCase:
-    """Checks current Instagram session status."""
+    """Consulta o estado da sessão atual."""
 
     def __init__(self, gateway: InstagramGateway) -> None:
         self._gateway = gateway
@@ -37,7 +37,7 @@ class GetAuthStatusUseCase:
 
 
 class LoginInstagramUseCase:
-    """Authenticates a user with Instagram and persists session."""
+    """Autentica a conta e persiste a sessão."""
 
     def __init__(self, gateway: InstagramGateway) -> None:
         self._gateway = gateway
@@ -59,7 +59,7 @@ class LoginInstagramUseCase:
             logger,
             logging.INFO,
             "auth.instagram.login_started",
-            "Authenticating Instagram account",
+            "Autenticando a conta no Instagram",
             username=cleaned_user or "sessionid",
             gateway_mode=self._gateway.mode_name,
             auth_method="sessionid" if cleaned_session_id else "credentials",
@@ -75,7 +75,7 @@ class LoginInstagramUseCase:
             logger,
             logging.INFO,
             "auth.instagram.login_succeeded",
-            "Instagram account authenticated",
+            "Conta autenticada no Instagram",
             username=account.username,
             gateway_mode=self._gateway.mode_name,
         )
@@ -83,7 +83,7 @@ class LoginInstagramUseCase:
 
 
 class LogoutInstagramUseCase:
-    """Logs out and clears persisted Instagram session."""
+    """Encerra a sessão e remove os dados persistidos."""
 
     def __init__(self, gateway: InstagramGateway) -> None:
         self._gateway = gateway
@@ -94,7 +94,7 @@ class LogoutInstagramUseCase:
             logger,
             logging.INFO,
             "auth.instagram.logged_out",
-            "Instagram session cleared",
+            "Sessão do Instagram encerrada",
             gateway_mode=self._gateway.mode_name,
         )
         return AuthStatusDTO(

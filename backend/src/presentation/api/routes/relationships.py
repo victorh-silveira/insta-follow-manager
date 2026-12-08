@@ -1,4 +1,4 @@
-"""REST endpoints for syncing, listing, and unfollowing Instagram profiles."""
+"""Rotas de consulta e atualização de relacionamentos."""
 
 from dataclasses import asdict
 
@@ -34,7 +34,7 @@ router = APIRouter(prefix="/api/relationships", tags=["relationships"])
 def sync_relationships(
     use_case: SyncRelationshipsUseCase = Depends(get_sync_use_case),
 ) -> SyncResponse:
-    """Sync following and followers from Instagram into local SQLite cache."""
+    """Sincroniza seguidores e contas seguidas no cache local."""
     result = use_case.execute()
     return SyncResponse(**asdict(result))
 
@@ -46,7 +46,7 @@ def list_relationships(
     q: str | None = Query(default=None),
     use_case: ListProfilesByBucketUseCase = Depends(get_list_profiles_use_case),
 ) -> ListProfilesResponse:
-    """List profiles filtered by relationship type, display-name bucket, and search."""
+    """Filtra perfis por relacionamento, categoria e busca."""
     result = use_case.execute(list_type=list_type, bucket=bucket, search=q)
     return ListProfilesResponse(
         profiles=[ProfileResponse(**asdict(p)) for p in result.profiles],
@@ -59,7 +59,7 @@ def list_relationships(
 def get_relationship_analytics(
     use_case: GetRelationshipAnalyticsUseCase = Depends(get_analytics_use_case),
 ) -> RelationshipAnalyticsResponse:
-    """Return aggregated relationship analytics from local SQLite cache."""
+    """Obtém indicadores agregados do cache local."""
     result = use_case.execute()
     return RelationshipAnalyticsResponse(
         total_cached=result.total_cached,
@@ -82,7 +82,7 @@ def unfollow_profile(
     pk: str,
     use_case: UnfollowProfileUseCase = Depends(get_unfollow_use_case),
 ) -> UnfollowResponse:
-    """Unfollow an Instagram user by pk and update local cache."""
+    """Deixa de seguir a conta indicada e atualiza o cache."""
     result = use_case.execute(pk)
     return UnfollowResponse(**asdict(result))
 
@@ -92,6 +92,6 @@ def remove_follower(
     pk: str,
     use_case: RemoveFollowerUseCase = Depends(get_remove_follower_use_case),
 ) -> RemoveFollowerResponse:
-    """Remove a follower from the authenticated account and update local cache."""
+    """Remove um seguidor e atualiza o cache."""
     result = use_case.execute(pk)
     return RemoveFollowerResponse(**asdict(result))

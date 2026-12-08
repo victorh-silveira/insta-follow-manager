@@ -1,4 +1,4 @@
-"""Integration tests for FastAPI relationships endpoints with SQLite."""
+"""Testes de integração da API de relacionamentos com SQLite."""
 
 from pathlib import Path
 
@@ -15,6 +15,7 @@ from src.domain.exceptions import (
     ChallengeRequiredError,
     GatewayAuthError,
     GatewayError,
+    ProfilePersistenceError,
     RateLimitError,
     TwoFactorRequiredError,
 )
@@ -291,3 +292,35 @@ def test_relationships_analytics_endpoint_returns_dashboard_metrics(client: Test
     auth_body = auth_resp.json()
     assert auth_body["media_count"] == 42
     assert auth_body["is_verified"] is True
+
+
+def test_erro_sqlite_e_traduzido_na_fronteira(tmp_path: Path) -> None:
+    banco = SQLiteDatabase(str(tmp_path / "perfis.db"))
+
+    with pytest.raises(ProfilePersistenceError):
+        with banco.connection() as conexao:
+            conexao.execute("SELECT * FROM tabela_inexistente")
+
+
+def test_perfil_ausente_emite_evento_de_dominio(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    resposta = client.post("/api/relationships/inexistente/unfollow")
+
+    assert resposta.status_code == 404
+    assert any(getattr(record, "event", None) == "api.domain.rejected" for record in caplog.records)
+
+
+def test_falha_de_persistencia_retorna_erro_estruturado(tmp_path: Path) -> None:
+    banco = SQLiteDatabase(str(tmp_path / "perfis.db"))
+    with banco.connection() as conexao:
+        conexao.execute("DROP TABLE profiles")
+    app = create_app()
+    app.dependency_overrides[dependencies.get_profile_repository] = lambda: SQLiteProfileRepository(
+        banco
+    )
+
+    resposta = TestClient(app, raise_server_exceptions=False).get("/api/relationships")
+
+    assert resposta.status_code == 500
+    assert resposta.json() == {"detail": "Falha ao acessar o repositório de perfis."}

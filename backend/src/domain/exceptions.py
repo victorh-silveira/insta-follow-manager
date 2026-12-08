@@ -1,37 +1,41 @@
-"""Domain-level exceptions for Insta Follow Manager."""
+"""Exceções de domínio do Insta Follow Manager."""
 
 
 class DomainError(Exception):
-    """Base exception for all domain errors."""
+    """Classe base dos erros de domínio."""
 
 
 class ProfileNotFoundError(DomainError):
-    """Raised when a target Instagram profile is not found in local storage."""
+    """Indica que o perfil não consta no repositório local."""
 
 
 class NotFollowingError(DomainError):
-    """Raised when attempting to unfollow a profile that is not currently followed."""
+    """Indica que a conta já não segue o perfil."""
 
 
 class NotFollowerError(DomainError):
-    """Raised when attempting to remove a profile that is not currently a follower."""
+    """Indica que o perfil não é seguidor da conta."""
+
+
+class ProfilePersistenceError(DomainError):
+    """Indica falha ao acessar ou atualizar os perfis armazenados."""
 
 
 class GatewayError(DomainError):
-    """Raised when communication with the Instagram gateway fails."""
+    """Indica falha de comunicação com o Instagram."""
 
 
 class GatewayAuthError(GatewayError):
-    """Raised when Instagram authentication or session validation fails."""
+    """Indica falha na autenticação ou na validação da sessão."""
 
 
 class TwoFactorRequiredError(GatewayAuthError):
-    """Raised when Instagram requires a 2FA verification code to complete login."""
+    """Indica que o Instagram exige o segundo fator de autenticação."""
 
 
 class ChallengeRequiredError(GatewayAuthError):
-    """Raised when Instagram triggers a security challenge/checkpoint approval."""
+    """Indica que o Instagram exige confirmação de segurança."""
 
 
 class RateLimitError(GatewayError):
-    """Raised when Instagram rate limits or blocks the request."""
+    """Indica que o Instagram limitou ou bloqueou a requisição."""

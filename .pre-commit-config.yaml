@@ -385,6 +385,14 @@ repos:
         stages: [pre-commit]
 
       # ---- LIMPEZA E COMMIT-MSG ----
+      - id: workflows-lint
+        name: Workflows | Lint
+        entry: python scripts/operations/clean_workspace.py --area workflows --stage lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
       - id: cleanup
         name: Limpeza (caches e artefatos locais)
         entry: python scripts/operations/clean_workspace.py --area all --stage clean

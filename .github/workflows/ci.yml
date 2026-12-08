@@ -60,8 +60,14 @@ jobs:
     steps:
       - name: Obter codigo fonte
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Setup Python
         uses: ./.github/actions/ci/setup-python
+      - name: Gitleaks | Setup
+        run: |
+          curl -fsSLo /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          sudo tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
       - name: Instalar dependencias Python
         shell: bash
         run: |
@@ -278,8 +284,10 @@ jobs:
     steps:
       - name: Obter codigo fonte
         uses: actions/checkout@v7
-      - name: Workflows | Lint
+      - name: Workflows | Setup
         uses: ./.github/actions/ci/workflows
+      - name: Workflows | Lint
+        run: python scripts/operations/clean_workspace.py --area workflows --stage lint
 
   release:
     name: CI - Publicação

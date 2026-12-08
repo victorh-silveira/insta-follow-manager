@@ -1,4 +1,4 @@
-"""Unit tests for NameBucket value object."""
+"""Testes da classificação alfabética de nomes."""
 
 import pytest
 
@@ -26,7 +26,7 @@ from src.domain.value_objects.name_bucket import (
         ("007 Tech", DIGITS_BUCKET),
         ("123 Milhas", DIGITS_BUCKET),
         ("99 Design", DIGITS_BUCKET),
-        ("✨ Lua Nova", SPECIAL_BUCKET),
+        ("# Lua Nova", SPECIAL_BUCKET),
         ("_dev_carlos", SPECIAL_BUCKET),
         (".ponto", SPECIAL_BUCKET),
         ("@arroba", SPECIAL_BUCKET),
@@ -41,7 +41,7 @@ def test_from_display_name_classifies_correctly(display_name: str | None, expect
 
 
 def test_invalid_bucket_raises_value_error() -> None:
-    with pytest.raises(ValueError, match="Invalid NameBucket value"):
+    with pytest.raises(ValueError, match="Categoria de nome inválida"):
         NameBucket("INVALID")
 
 

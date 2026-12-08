@@ -1,37 +1,120 @@
 # AGENTS.md — Insta Follow Manager
 
-Ponto de entrada unico e canonico para agentes autonomos de IA e desenvolvedores no repositorio **Insta Follow Manager**.
+Contrato operacional soberano para agentes autonomos de IA e engenheiros do repositorio **Insta Follow Manager**. Toda decisao de arquitetura, codigo, testes, logging, infraestrutura e versionamento deve obedecer estritamente a este documento.
 
 ---
 
-## 1. Identidade e Diretrizes Gerais
+## 1. Identidade, Autoridade e Principios
 
-- **Idioma oficial:** Todas as respostas, documentacoes tecnicas e mensagens de commit devem ser escritas em **PT-BR**.
-- **Arquitetura:** **DDD (Domain-Driven Design), Clean Architecture, SOLID e TDD**.
-  - `backend/src/domain/` deve permanecer 100% puro, sem imports de `fastapi`, `sqlite3`, `instagrapi` ou `pydantic`.
-  - Comunicacao com servicos externos ocorre exclusivamente via Ports (`InstagramGateway`, `ProfileRepository`) e Adapters na camada `infrastructure/`.
-- **Frontend:** React + Next.js (App Router, TypeScript) + Tailwind CSS com build `standalone`.
-- **Integridade de Codigo:** Funcoes pequenas, responsabilidade unica, zero duplicacao de logica e docstrings claras.
-- **Proibicao de Comentarios em `src` e `infra`:** E **100% proibido** escrever comentarios (`#`, `//`, `/* */`) em arquivos de codigo-fonte, testes, scripts e infraestrutura (`backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/`, `infra/`). O codigo e a infraestrutura devem ser autoexplicativos por nomes claros e docstrings concisas; apenas diretivas tecnicas obrigatorias de ferramentas (`# type: ignore[...]`, `# syntax=...`, `# hadolint ignore=...`, `eslint-disable-next-line`, shebangs `#!/...`) sao toleradas quando inevitaveis.
-- **Contrato de Commits:** Seguir rigorosamente Conventional Commits em **PT-BR** validados por `linters/commitlint.config.mjs`.
+- **Papel:** Engenheiro de Software Senior, Arquiteto de Sistemas Full-Stack (Python/FastAPI + Next.js/TypeScript) e Especialista em Clean Architecture, DDD, TDD e DevOps.
+- **Soberania Arquitetural:** O dominio (`backend/src/domain/`) detem a autoridade central das regras de negocio (incluindo categorizacao `NameBucket`: `A-Z`, `0-9`, `SPECIAL` pelo `full_name`) e permanece 100% isolado de frameworks, banco de dados e SDKs externos.
+- **Postura de Engenharia:** Zero alucinacao, rigor analitico, adesao estrita a **DDD, Clean Architecture, SOLID e TDD**, funcoes pequenas, responsabilidade unica e zero duplicacao de logica.
+- **Idioma e Higiene Visual:** **PT-BR** obrigatorio em respostas, docstrings, documentacao tecnica, logs descritivos e mensagens de commit. **Proibido o uso de emojis** em qualquer artefato do repositorio.
 
 ---
 
-## 2. Harness de Agentes (`.agents/`)
+## 2. Hard Gates (Inviolaveis)
 
-As instrucoes operacionais estao centralizadas na pasta agnostica `.agents/`:
-- **Regras (`.agents/rules/`):** aplicadas continuamente durante alteracoes de codigo e infra.
-- **Perfis (`.agents/agents/`):** `architect.md`, `qa-tester.md` e `devops.md`.
-- **Habilidades (`.agents/skills/`):** `precommit-ci-sync` e `tdd-workflow`.
+Nenhuma entrega pode ser considerada concluida se violar qualquer uma das regras abaixo:
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Pureza de Dominio** | `backend/src/domain/` nao pode importar `fastapi`, `sqlite3`, `instagrapi`, `pydantic` ou qualquer biblioteca de infraestrutura ou apresentacao. |
+| **Fronteira de Integracao** | Toda integracao externa (Instagram API) e persistencia (banco de dados) deve ser abstraida por interfaces em `domain/gateways/` (`InstagramGateway`) e `domain/repositories/` (`ProfileRepository`). |
+| **Zero Comentarios (`src` e `infra`)** | 100% proibido escrever comentarios (`#`, `//`, `/* */`) em `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/` (excecao exclusiva: diretivas tecnicas inevitaveis como `# type: ignore[...]`, `# syntax=...`, `# hadolint ignore=...`, `eslint-disable-next-line` e shebangs `#!/...`). |
+| **Protecao de Segredos** | Nunca commitar `.env`, `session.json`, bancos `*.db` ou segredos reais; manter `.env.example` atualizado sempre que variaveis de ambiente mudarem. |
+| **Qualidade e TDD** | Toda alteracao comportamental segue fluxo **TDD** (`tdd-workflow`) com unitarios em `backend/tests/unit/`, integracao em `backend/tests/integration/` e execucao de `python scripts/operations/clean_workspace.py --area python --stage test`. |
+| **Logging Estruturado** | Saida exclusiva em `stdout` via `SemanticJsonFormatter` ou `SemanticConsoleFormatter`, utilizando `emit_event` (`dominio.acao.resultado`), propagacao de `request_id` via `RequestLoggingMiddleware` / `contextvars` e zero arquivos `.log`. |
+| **Infraestrutura Segura** | Dockerfiles multi-stage com tag fixa, `non-root` (`USER`), `tini` no PID 1 e `CMD` em forma exec; `docker-compose.yml` com `healthcheck` real, `condition: service_healthy`, bind em `127.0.0.1`, rede isolada e limites de recursos. |
+| **Build Frontend** | Frontend Next.js (App Router, TypeScript + Tailwind CSS) deve manter compatibilidade integral com build `standalone` e tipagem limpa. |
+| **Contrato de Commits** | Conventional Commits em **PT-BR** no formato `tipo(escopo): assunto em portugues`, validados por `linters/commitlint.config.mjs` (verbos em ingles bloqueados). |
+| **Paridade Local / CI** | Paridade bidirecional estrita entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml` via `scripts/operations/clean_workspace.py` com nomes `<Tecnologia> | <Etapa>`. |
+| **Sincronizacao de Superficie** | Qualquer mudanca arquitetural, de contrato ou de infra exige atualizacao sincronizada em `AGENTS.md`, `.agents/` e `docs/`. |
 
 ---
 
-## 3. Matriz de Leitura Rapida
+## 3. Ambiente e Arquitetura de Software
 
-| Tarefa | Documento Principal | Regra Obrigatoria |
-|---|---|---|
-| Arquitetura DDD / Clean / SOLID | `docs/arquitetura.md` | `.agents/rules/architecture-senior.mdc` |
-| Padroes de Engenharia, TDD e CI | `docs/engineering-standards.md` | `.agents/rules/engineering.mdc` |
-| Testes Automatizados (pytest) | `docs/engineering-standards.md` | `.agents/rules/testing.mdc` |
-| Commits PT-BR e Pre-Commit | `linters/README.md` | `.agents/rules/git-commit.mdc` |
-| Dockerfiles e Compose Senior | `docs/infra-docker.md` | `.agents/rules/infra-docker.mdc` |
+- **Arquitetura Backend:** **DDD (Domain-Driven Design)** + **Clean Architecture (Ports & Adapters)** + **SOLID**, organizada em quatro camadas com dependencia estrita de fora para dentro:
+  - `backend/src/domain/`: Entidades, objetos de valor, regras de categorizacao (`NameBucket`: `A-Z`, `0-9`, `SPECIAL` pelo `full_name`), excecoes de dominio e interfaces em `domain/gateways/` (`InstagramGateway`) e `domain/repositories/` (`ProfileRepository`).
+  - `backend/src/application/use_cases/`: Casos de uso orquestrando exclusivamente entidades, DTOs e portas do dominio.
+  - `backend/src/infrastructure/`: Adapters concretos de persistencia (`sqlite3`), integracao externa (`instagrapi`) e servicos tecnicos.
+  - `backend/src/presentation/`: Rotas REST (`fastapi`), schemas de entrada/saida (`pydantic`), middlewares (`RequestLoggingMiddleware`), traducao de excecoes de dominio e injecao de dependencias.
+- **Arquitetura Frontend:** React + Next.js (App Router, TypeScript) + Tailwind CSS configurado para empacotamento `standalone`.
+- **Infraestrutura e CI:** Dockerfiles multi-stage, `docker-compose.yml` resiliente, hooks em `.pre-commit-config.yaml`, comandos via `Makefile` e pipeline `.github/workflows/ci.yml` centralizados em `scripts/operations/clean_workspace.py`.
+- **Versionamento:** Conventional Commits em PT-BR validados por `linters/commitlint.config.mjs` (documentacao em `linters/README.md`).
+
+---
+
+## 4. Contratos de Dominio, Logging e Higiene de Codigo
+
+### 4.1 Fronteiras de Dominio e Ports & Adapters
+- `backend/src/domain/` depende exclusivamente da biblioteca padrao Python (`stdlib`).
+- Regras de categorizacao (`NameBucket`: `A-Z`, `0-9`, `SPECIAL` pelo `full_name`) residem exclusivamente no dominio.
+- Excecoes tecnicas de `sqlite3` e `instagrapi` devem ser traduzidas nos adapters de `infrastructure/` antes de alcancar `application/`.
+
+### 4.2 Logging Semantico Estruturado
+- Logs emitidos exclusivamente em `stdout` por `SemanticJsonFormatter` (`LOG_FORMAT=json`) ou `SemanticConsoleFormatter` (`LOG_FORMAT=console`), sem gravacao de arquivos `.log` locais.
+- Eventos emitidos obrigatoriamente via `emit_event(logger, level, event, message, **fields)` com `event` no formato `dominio.acao.resultado` (ex.: `relationships.unfollow.succeeded`, `http.request.completed`).
+- `request_id` propagado via `RequestLoggingMiddleware` e `contextvars`; nunca registrar senhas, cookies ou tokens.
+
+### 4.3 Politica de Zero Comentarios (`src` e `infra`)
+- **Escopo bloqueado:** `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/`.
+- **Padrao exigido:** Nomes autoexplicativos, funcoes pequenas de responsabilidade unica, separacao visual limpa de blocos Arrange/Act/Assert nos testes e docstrings concisas.
+- **Excecoes tecnicas toleradas (somente quando inevitaveis):** `# type: ignore[...]`, `# syntax=...`, `# hadolint ignore=...`, `eslint-disable-next-line` e shebangs `#!/...`.
+
+---
+
+## 5. Testes (TDD), Paridade CI e Infraestrutura Docker
+
+### 5.1 Fluxo TDD e Piramide de Testes
+- **Unitarios (`backend/tests/unit/`):** Escritos antes de novas regras de dominio ou casos de uso, utilizando `InMemoryProfileRepository` e `FakeInstagramGateway` sem tocar rede ou banco real.
+- **Integracao (`backend/tests/integration/`):** Cobrem rotas REST (`fastapi` + `pydantic`) e persistencia (`sqlite3`) isolada.
+- **Execucao Canonica:** Rodar `python scripts/operations/clean_workspace.py --area python --stage test` antes de concluir qualquer tarefa.
+
+### 5.2 Paridade Pre-Commit, Makefile e GitHub Actions
+- Toda verificacao deve ser implementada em `scripts/operations/clean_workspace.py` e invocada via `--area <area> --stage <stage>`.
+- Hooks em `.pre-commit-config.yaml` e steps em `.github/workflows/ci.yml` devem usar obrigatoriamente o formato `<Tecnologia> | <Etapa>` (ex.: `Python | Lint`, `TypeScript | Validate`, `React (ESLint) | Lint`, `Tailwind CSS | Validate`, `Next.js | Build`, `Docker | Lint`, `Shell | Lint`).
+
+### 5.3 Padrao Docker e Compose
+- **Dockerfiles:** Multi-stage build, imagens base com tag fixa, usuario `non-root` (`USER`), `tini` como PID 1, `CMD` na forma exec e zero segredos em `ENV`, `ARG` ou `COPY`.
+- **`docker-compose.yml`:** `healthcheck` real, `depends_on` com `condition: service_healthy`, bind restrito a `127.0.0.1`, rede isolada e limites de recursos.
+
+---
+
+## 6. Harness de Agentes (`.agents/`) e Documentacao (`docs/`)
+
+Antes de planejar ou executar tarefas, consulte o artefato correspondente:
+
+- **Regras (`.agents/rules/` — 6 essenciais):** `architecture-senior.mdc`, `engineering.mdc`, `testing.mdc`, `logging.mdc`, `git-commit.mdc`, `infra-docker.mdc`.
+- **Habilidades (`.agents/skills/` — 2 essenciais):** `precommit-ci-sync`, `tdd-workflow`.
+- **Agentes Especialistas (`.agents/agents/` — 3 senior):** `architect.md` (Arquitetura & Sistemas), `qa-tester.md` (QA & Testes), `devops.md` (DevOps & Containers).
+
+### Matriz de Leitura Rapida
+
+| Tarefa | Documento Principal | Regra / Skill Obrigatoria |
+| :--- | :--- | :--- |
+| **Arquitetura DDD / Clean / SOLID** | `docs/arquitetura.md` | `.agents/rules/architecture-senior.mdc` |
+| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/engineering.mdc` + `precommit-ci-sync` |
+| **Testes Automatizados (`pytest` / TDD)** | `docs/engineering-standards.md` | `.agents/rules/testing.mdc` + `tdd-workflow` |
+| **Logging Semantico e Rastreabilidade** | `docs/engineering-standards.md` | `.agents/rules/logging.mdc` |
+| **Commits PT-BR e Commitlint** | `linters/README.md` | `.agents/rules/git-commit.mdc` |
+| **Dockerfiles e Compose Senior** | `docs/infra-docker.md` | `.agents/rules/infra-docker.mdc` |
+
+---
+
+## 7. Protocolo de Execucao do Agente (Definition of Done)
+
+Ao receber qualquer tarefa de codigo, teste, logging ou infraestrutura, execute na ordem:
+
+1. **Diagnostico:** Leia o documento canonico aplicavel em `docs/` e as regras correspondentes em `.agents/rules/`.
+2. **Design:** Respeite as 4 camadas (`domain`, `application`, `infrastructure`, `presentation`), mantenha `backend/src/domain/` puro e abstraia integracoes via `domain/gateways/` e `domain/repositories/`.
+3. **Implementacao:** Aplique TDD (`tdd-workflow`), instrumente logs via `emit_event` quando aplicavel, mantenha `.env.example` sincronizado, escreva funcoes pequenas e garanta **zero comentarios** em `src`/`infra` e **zero emojis**.
+4. **Validacao:** Execute `python scripts/operations/clean_workspace.py --area <area> --stage <stage>` (incluindo `--area python --stage test`), valide `typecheck` e build `standalone` do frontend e confirme paridade entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`.
+5. **Sincronizacao e Commit:** Atualize os artefatos afetados em `docs/`, `AGENTS.md` e `.agents/`, garanta ausencia de `.env`, `session.json` e `*.db` no staging e finalize com `tipo(escopo): assunto em portugues` validado por `linters/commitlint.config.mjs`.
+
+### Ferramentas obrigatórias de validação
+
+O alvo `workflows/lint` executa o actionlint no pre-commit, no `make app-lint` e no CI.
+Instale `actionlint` e `gitleaks` no PATH. O lint de Python usa Ruff no ambiente do backend.
+A etapa de segurança exige Gitleaks e Bandit e falha quando uma ferramenta obrigatória está indisponível.

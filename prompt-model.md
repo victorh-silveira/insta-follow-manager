@@ -42,7 +42,7 @@ Regras:
 - Documentacao tecnica, respostas e mensagens de commit em **PT-BR**; **zero emojis** em codigo, logs ou documentacao.
 - Conventional Commits com assunto em **PT-BR** (`linters/commitlint.config.mjs`).
 - Segredos nunca no Git: `.env` ignorado + `.env.example` versionado; configuracao via `pydantic-settings`.
-- Cobertura alta nas camadas de app (gate minimo `>= 80%` no `ci_runner.py`, visando **100%** em `domain/` e `use_cases/`).
+- Cobertura alta nas camadas de app (gate minimo `100%` no `clean_workspace.py`, visando **100%** em `domain/` e `use_cases/`).
 - Limite de tamanho por arquivo de codigo (~**300** linhas); extrair quando passar.
 - Type checking estrito (`tsc --noEmit` no frontend; tipagem completa no backend Python).
 
@@ -153,7 +153,7 @@ Regras:
 | `Docker \| Lint` | `hadolint` / verificacao `USER` non-root + `HEALTHCHECK` |
 | `Docker \| Validate` | `docker compose config --quiet` |
 
-Orquestrador central unico: `scripts/operations/ci_runner.py`, chamado identicamente por `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`.
+Orquestrador central unico: `scripts/operations/clean_workspace.py`, chamado identicamente por `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`.
 
 ## 5. Logging semantico
 
@@ -189,12 +189,12 @@ Principios aplicados neste repositorio:
 1. Ler o dominio/requisitos do novo projeto e a stack alvo.
 2. Mapear entidades, value objects, use cases, ports e adapters necessarios.
 3. Criar a arvore de pastas e impor regras de dependencia (`domain` puro).
-4. Configurar `.env.example`, `Makefile`, `scripts/operations/ci_runner.py`, `.pre-commit-config.yaml` e `.github/workflows/ci.yml`.
+4. Configurar `.env.example`, `Makefile`, `scripts/operations/clean_workspace.py`, `.pre-commit-config.yaml` e `.github/workflows/ci.yml`.
 5. Instalar hooks (`linters/git-hooks/install.sh` + `commitlint.config.mjs` em PT-BR).
 6. Implementar em TDD: `domain` -> `application` (fakes) -> `infrastructure` -> `presentation` -> `frontend`.
 7. Containerizar com `Dockerfile` multi-stage (`non-root`, `tini`, `CMD` exec, `HEALTHCHECK`) e `docker-compose.yml` (`condition: service_healthy`, bind `127.0.0.1`, named volumes, limits).
 8. Atualizar `docs/` e `AGENTS.md`.
-9. Rodar `ci_runner.py` (ou `make app-lint`, `make app-validate`, `make app-test`, `make app-build`) ate ficar 100% verde.
+9. Rodar `clean_workspace.py` (ou `make app-lint`, `make app-validate`, `make app-test`, `make app-build`) ate ficar 100% verde.
 
 ## 9. Anti-padroes
 
@@ -229,14 +229,14 @@ INVARIANTES (obrigatorios)
 5. Idioma PT-BR em respostas, docs e commits; zero emojis; Conventional Commits validados por linters/commitlint.config.mjs.
 6. Config via .env + .env.example; nunca commitar segredos.
 7. Testes TDD: unit por camada + integracao nos adapters de IO/API; fakes nos ports.
-8. Paridade bidirecional Pre-Commit <-> Makefile <-> GitHub Actions via scripts/operations/ci_runner.py com nomes `<Stack> | <Etapa>`.
+8. Paridade bidirecional Pre-Commit <-> Makefile <-> GitHub Actions via scripts/operations/clean_workspace.py com nomes `<Stack> | <Etapa>`.
 9. Dockerfiles multi-stage, tag fixa, usuario non-root, tini (PID 1), CMD exec, HEALTHCHECK, docker-compose.yml com condition: service_healthy e bind 127.0.0.1.
 
 PASTAS ALVO
 backend/src/{domain,application,infrastructure,presentation}
 backend/tests/{unit,integration}
 frontend/src/{app,components,services,types} (se houver UI)
-scripts/operations/ci_runner.py
+scripts/operations/clean_workspace.py
 docs/{README,arquitetura,engineering-standards,infra-docker,CHANGELOG}.md
 linters/{commitlint.config.mjs,git-hooks/,README.md}
 .agents/{agents,rules,skills}
@@ -249,7 +249,7 @@ PROTOCOLO
 3) Implementar em TDD (domain -> application -> infrastructure -> presentation -> frontend).
 4) Aplicar Docker Senior + Logging Semantico.
 5) Atualizar docs/, AGENTS.md e .agents/.
-6) Rodar ci_runner.py ate tudo ficar verde.
+6) Rodar clean_workspace.py ate tudo ficar verde.
 
 Entregue: estrutura, codigo, testes, Docker, CI/CD, Makefile, docs e AGENTS.md coerentes com este contrato.
 ```
@@ -261,7 +261,7 @@ Entregue: estrutura, codigo, testes, Docker, CI/CD, Makefile, docs e AGENTS.md c
 - [`docs/engineering-standards.md`](docs/engineering-standards.md)
 - [`docs/infra-docker.md`](docs/infra-docker.md)
 - [`Makefile`](Makefile)
-- [`scripts/operations/ci_runner.py`](scripts/operations/ci_runner.py)
+- [`scripts/operations/clean_workspace.py`](scripts/operations/clean_workspace.py)
 - [`linters/commitlint.config.mjs`](linters/commitlint.config.mjs)
 - [`.pre-commit-config.yaml`](.pre-commit-config.yaml)
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml)

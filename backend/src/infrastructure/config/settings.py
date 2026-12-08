@@ -1,4 +1,4 @@
-"""Application configuration loaded from environment variables."""
+"""Configuração da aplicação por variáveis de ambiente."""
 
 from functools import lru_cache
 from typing import Literal
@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Runtime settings for Insta Follow Manager backend."""
+    """Configurações de execução do backend."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     @property
     def sqlite_path(self) -> str:
-        """Extract the file path from a sqlite:/// URL."""
+        """Extrai o caminho de uma URL sqlite:///."""
         prefix = "sqlite:///"
         if self.database_url.startswith(prefix):
             return self.database_url[len(prefix) :]
@@ -39,11 +39,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        """Parse comma-separated CORS origins."""
+        """Separa as origens CORS delimitadas por vírgula."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache
 def get_settings() -> Settings:
-    """Cached settings singleton."""
+    """Reutiliza as configurações já carregadas."""
     return Settings()

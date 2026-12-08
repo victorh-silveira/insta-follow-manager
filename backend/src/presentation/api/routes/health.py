@@ -1,4 +1,4 @@
-"""Health-check endpoint."""
+"""Rota de verificação de saúde."""
 
 from fastapi import APIRouter, Depends
 
@@ -12,5 +12,5 @@ router = APIRouter(prefix="/api", tags=["health"])
 def health_check(
     gateway: InstagramGateway = Depends(get_instagram_gateway),
 ) -> dict[str, str]:
-    """Return service health and active Instagram gateway mode."""
+    """Informa a saúde do serviço e o adaptador ativo."""
     return {"status": "ok", "gateway_mode": gateway.mode_name}

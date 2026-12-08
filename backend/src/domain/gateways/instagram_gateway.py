@@ -1,4 +1,4 @@
-"""Gateway port (interface) for communicating with Instagram."""
+"""Porta de comunicação com o Instagram."""
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class GatewayProfile:
-    """Raw profile data returned by an Instagram gateway adapter."""
+    """Dados de perfil retornados pelo adaptador."""
 
     pk: str
     username: str
@@ -17,7 +17,7 @@ class GatewayProfile:
 
 @dataclass(frozen=True)
 class AuthAccount:
-    """Authenticated Instagram account summary returned by a gateway adapter."""
+    """Resumo da conta autenticada informado pelo adaptador."""
 
     is_authenticated: bool
     username: str | None = None
@@ -32,16 +32,16 @@ class AuthAccount:
 
 
 class InstagramGateway(ABC):
-    """Port for authenticating, fetching relationship lists, and unfollowing."""
+    """Contrato de autenticação e gerenciamento de relacionamentos."""
 
     @property
     @abstractmethod
     def mode_name(self) -> str:
-        """Human-readable identifier of the active gateway (e.g. 'mock', 'instagrapi')."""
+        """Identifica o adaptador ativo, como mock ou instagrapi."""
 
     @abstractmethod
     def get_auth_status(self) -> AuthAccount:
-        """Check whether an active Instagram session is currently authenticated."""
+        """Consulta o estado de autenticação da sessão."""
 
     @abstractmethod
     def login(
@@ -52,24 +52,24 @@ class InstagramGateway(ABC):
         challenge_code: str | None = None,
         session_id: str | None = None,
     ) -> AuthAccount:
-        """Authenticate against Instagram and persist session state."""
+        """Autentica a conta e persiste o estado da sessão."""
 
     @abstractmethod
     def logout(self) -> None:
-        """Invalidate and remove the active Instagram session."""
+        """Invalida e remove a sessão ativa."""
 
     @abstractmethod
     def fetch_following(self) -> list[GatewayProfile]:
-        """Fetch all accounts the authenticated user is following."""
+        """Obtém as contas seguidas pelo usuário autenticado."""
 
     @abstractmethod
     def fetch_followers(self) -> list[GatewayProfile]:
-        """Fetch all accounts following the authenticated user."""
+        """Obtém os seguidores da conta autenticada."""
 
     @abstractmethod
     def unfollow(self, pk: str) -> None:
-        """Send an unfollow command to Instagram for the given user pk."""
+        """Solicita ao Instagram que deixe de seguir o perfil indicado."""
 
     @abstractmethod
     def remove_follower(self, pk: str) -> None:
-        """Remove the given user pk from the authenticated user's followers."""
+        """Remove o perfil indicado dos seguidores da conta autenticada."""

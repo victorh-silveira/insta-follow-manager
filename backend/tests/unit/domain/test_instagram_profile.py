@@ -1,4 +1,4 @@
-"""Unit tests for InstagramProfile entity."""
+"""Testes da entidade de perfil do Instagram."""
 
 import pytest
 

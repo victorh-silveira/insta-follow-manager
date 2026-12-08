@@ -1,4 +1,4 @@
-"""Use case for syncing following and followers lists from Instagram."""
+"""Sincronização de seguidores e contas seguidas."""
 
 import logging
 import time
@@ -13,20 +13,20 @@ logger = logging.getLogger(__name__)
 
 
 class SyncRelationshipsUseCase:
-    """Synchronizes local cache with Instagram following and followers lists."""
+    """Atualiza o cache local com os relacionamentos do Instagram."""
 
     def __init__(self, gateway: InstagramGateway, repository: ProfileRepository) -> None:
         self._gateway = gateway
         self._repository = repository
 
     def execute(self) -> SyncResultDTO:
-        """Fetch following & followers, merge by pk, and persist to repository."""
+        """Consulta as duas listas, combina os perfis pela chave e persiste o resultado."""
         start = time.perf_counter()
         emit_event(
             logger,
             logging.INFO,
             "relationships.sync.started",
-            "Starting relationship sync",
+            "Iniciando a sincronização dos relacionamentos",
             gateway_mode=self._gateway.mode_name,
         )
 
@@ -55,7 +55,7 @@ class SyncRelationshipsUseCase:
             logger,
             logging.INFO,
             "relationships.sync.completed",
-            "Relationship sync completed",
+            "Sincronização dos relacionamentos concluída",
             gateway_mode=self._gateway.mode_name,
             total_profiles=len(profiles),
             following_count=len(following),

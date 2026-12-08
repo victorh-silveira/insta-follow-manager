@@ -3,9 +3,69 @@ description: Diretrizes de DDD, Clean Architecture e SOLID para o projeto.
 alwaysApply: true
 ---
 
-# Arquitetura Senior (DDD + Clean Architecture + SOLID)
+# Arquitetura Senior (DDD + Clean Architecture + SOLID) — Insta Follow Manager
 
-- A camada `backend/src/domain/` nao pode importar bibliotecas de infraestrutura ou apresentacao (`fastapi`, `sqlite3`, `instagrapi`, `pydantic`).
-- Toda integracao externa (Instagram API, banco de dados) deve ser abstraida por interfaces em `domain/gateways/` e `domain/repositories/`.
-- Casos de uso em `backend/src/application/use_cases/` orquestram apenas entidades, DTOs e portas do dominio.
-- Regras de categorizacao (`NameBucket`: `A-Z`, `0-9`, `SPECIAL` pelo `full_name`) residem exclusivamente no dominio.
+Contrato arquitetural obrigatorio para qualquer alteracao de codigo, modulo ou fronteira no repositorio **Insta Follow Manager**. Toda decisao estrutural deve obedecer estritamente a **DDD (Domain-Driven Design)**, **Clean Architecture (Ports & Adapters)** e **SOLID**, em conformidade com `AGENTS.md` e `docs/arquitetura.md`.
+
+---
+
+## 1. Principios e Regra de Dependencia
+
+- **Direcao Unica de Dependencia:** Todas as dependencias apontam estritamente de fora para dentro (`presentation` / `infrastructure` -> `application` -> `domain`). Nenhuma camada interna pode importar ou conhecer detalhes de camadas externas.
+- **Soberania do Dominio:** As regras de negocio centrais e invariantes residem exclusivamente em `backend/src/domain/`, livres de frameworks, transporte HTTP, serializacao externa ou drivers de persistencia.
+- **Inversao de Dependencia (DIP):** Toda comunicacao com servicos externos (Instagram API) e mecanismos de persistencia (banco de dados) ocorre por meio de contratos abstratos definidos no dominio e implementados na infraestrutura.
+- **Coesao e Responsabilidade Unica (SRP/ISP/LSP/OCP):** Classes, entidades, casos de uso e portas devem ser pequenos, coesos, extensivos por abstracao e substituiveis por dubles de teste deterministicos.
+
+---
+
+## 2. Mapa de Camadas e Estrutura de Diretorios
+
+| Camada | Caminho Canonico | Responsabilidade Estrita | Dependencias Permitidas | Imports Proibidos |
+| :--- | :--- | :--- | :--- | :--- |
+| **Domain** | `backend/src/domain/` | Entidades, objetos de valor (`NameBucket`), regras de negocio puras, excecoes de dominio e interfaces (`gateways/`, `repositories/`). | Biblioteca padrao Python (`stdlib`). | `fastapi`, `sqlite3`, `instagrapi`, `pydantic`, `application`, `infrastructure`, `presentation`. |
+| **Domain Gateways** | `backend/src/domain/gateways/` | Contratos abstratos de integracao externa (ex.: `InstagramGateway`). | Tipos e entidades de `domain` e `stdlib`. | `instagrapi`, `fastapi`, `pydantic` e implementacoes concretas. |
+| **Domain Repositories** | `backend/src/domain/repositories/` | Contratos abstratos de persistencia de entidades (ex.: `ProfileRepository`). | Tipos e entidades de `domain` e `stdlib`. | `sqlite3`, `fastapi`, `pydantic` e implementacoes concretas. |
+| **Application** | `backend/src/application/use_cases/` | Orquestracao de casos de uso da aplicacao utilizando apenas entidades, DTOs e portas do dominio. | `backend/src/domain/` e DTOs internos de aplicacao. | `fastapi`, `sqlite3`, `instagrapi`, adapters concretos de `infrastructure` ou `presentation`. |
+| **Infrastructure** | `backend/src/infrastructure/` | Adapters concretos de persistencia (`sqlite3`), cliente externo (`instagrapi`) e servicos tecnicos. | `backend/src/domain/` e SDKs/drivers externos. | Rotas, controllers e schemas HTTP de `presentation`. |
+| **Presentation** | `backend/src/presentation/` | Endpoints HTTP (`fastapi`), contratos de entrada/saida (`pydantic`), mapeamento de excecoes e composicao de dependencias. | `application`, `domain` e composicao de adapters no entrypoint. | Regras de negocio, classificacao `NameBucket`, SQL direto ou chamadas diretas ao `instagrapi`. |
+| **Frontend** | `frontend/src/` | Aplicacao React + Next.js (App Router, TypeScript) + Tailwind CSS com build `standalone`. | Contratos HTTP/JSON expostos por `presentation`. | Duplicacao de regras criticas de dominio do backend. |
+
+---
+
+## 3. Hard Gates Arquiteturais (Inviolaveis)
+
+Nenhuma alteracao de codigo pode ser considerada concluida se violar qualquer gate abaixo:
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Pureza de Dominio** | `backend/src/domain/` nao pode importar `fastapi`, `sqlite3`, `instagrapi`, `pydantic` ou qualquer biblioteca de infraestrutura ou apresentacao. |
+| **Abstracao de Gateways e Repositorios** | Toda integracao externa (Instagram API) e persistencia (banco de dados) deve ser abstraida por interfaces em `backend/src/domain/gateways/` e `backend/src/domain/repositories/`. |
+| **Orquestracao Pura em Use Cases** | Casos de uso em `backend/src/application/use_cases/` orquestram exclusivamente entidades, DTOs e portas do dominio, sem instanciar adapters concretos. |
+| **Soberania de `NameBucket`** | Regras de categorizacao (`NameBucket`: `A-Z`, `0-9`, `SPECIAL` pelo `full_name`) residem exclusivamente em `backend/src/domain/`. |
+| **Isolamento de Transporte** | Modelos `pydantic` e objetos `fastapi` nao podem cruzar a fronteira para `application` ou `domain`. |
+| **Zero Comentarios em Codigo** | Proibido escrever comentarios (`#`, `//`, `/* */`) em `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/` (apenas diretivas tecnicas inevitaveis). |
+| **Sincronizacao Arquitetural** | Alteracoes em camadas, portas ou regras estruturais exigem atualizacao de `docs/arquitetura.md` e `AGENTS.md`. |
+
+---
+
+## 4. Regras de Dominio e Isolamento de Contratos
+
+### 4.1 Categorizacao de Perfis (`NameBucket`)
+- A classificacao de perfis em buckets (`A-Z`, `0-9`, `SPECIAL`) derivada de `full_name` e uma invariante de negocio pertencente exclusivamente a `backend/src/domain/`.
+- Nenhuma rota `fastapi`, query `sqlite3`, adapter `instagrapi` ou componente `frontend/src/` pode reimplementar ou divergir da regra canonica definida no dominio.
+
+### 4.2 Fronteira de Ports & Adapters
+- Interfaces em `backend/src/domain/gateways/` e `backend/src/domain/repositories/` devem expor assinaturas expressas em tipos primitivos do Python, objetos de valor ou entidades do dominio.
+- Excecoes tecnicas de `sqlite3` ou `instagrapi` devem ser capturadas nos adapters em `backend/src/infrastructure/` e traduzidas para excecoes semanticas do dominio antes de alcancar `application`.
+
+---
+
+## 5. Anti-Padroes Bloqueados em Revisao
+
+Rejeite imediatamente qualquer implementacao que apresente:
+
+1. Imports de `fastapi`, `sqlite3`, `instagrapi` ou `pydantic` dentro de `backend/src/domain/` ou `backend/src/application/use_cases/`.
+2. Acesso direto a banco de dados ou SDK externo fora de `backend/src/infrastructure/`.
+3. Calculo ou ramificacao de `NameBucket` (`A-Z`, `0-9`, `SPECIAL`) fora de `backend/src/domain/`.
+4. Casos de uso recebendo `BaseModel` do Pydantic ou `Request`/`Response` do FastAPI em vez de DTOs/entidades de dominio.
+5. Duplicacao de logica entre casos de uso ou acoplamento circular entre modulos.

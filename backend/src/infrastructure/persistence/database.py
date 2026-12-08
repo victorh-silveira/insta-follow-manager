@@ -1,9 +1,11 @@
-"""SQLite database connection and schema initialization."""
+"""Conexão e inicialização do esquema SQLite."""
 
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
+
+from src.domain.exceptions import ProfilePersistenceError
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS profiles (
@@ -23,7 +25,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_flags ON profiles (is_following, is_foll
 
 
 class SQLiteDatabase:
-    """Lightweight SQLite connection manager."""
+    """Gerencia conexões SQLite."""
 
     def __init__(self, db_path: str) -> None:
         self._db_path = db_path
@@ -37,11 +39,11 @@ class SQLiteDatabase:
 
     @contextmanager
     def connection(self) -> Iterator[sqlite3.Connection]:
-        """Yield a SQLite connection with Row factory and automatic commit/close."""
-        conn = sqlite3.connect(self._db_path, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
+        """Fornece uma conexão e confirma a transação ao concluir."""
         try:
-            yield conn
-            conn.commit()
-        finally:
-            conn.close()
+            with closing(sqlite3.connect(self._db_path, check_same_thread=False)) as conn:
+                conn.row_factory = sqlite3.Row
+                yield conn
+                conn.commit()
+        except sqlite3.Error as exc:
+            raise ProfilePersistenceError("Falha ao acessar o repositório de perfis.") from exc

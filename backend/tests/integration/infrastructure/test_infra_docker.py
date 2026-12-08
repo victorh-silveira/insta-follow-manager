@@ -1,4 +1,4 @@
-"""Testes de contrato para padronizacao de versoes e stack infra/docker."""
+"""Testes do contrato de versões e da configuração Docker."""
 
 from pathlib import Path
 
@@ -22,6 +22,9 @@ def test_infra_docker_files_and_hardening() -> None:
     assert (INFRA_DOCKER_DIR / ".dockerignore").is_file()
     assert (INFRA_DOCKER_DIR / ".env.example").is_file()
     assert (INFRA_DOCKER_DIR / "README.md").is_file()
+
+    for porta in (3000, 8000):
+        assert f'"127.0.0.1:{porta}:{porta}"' in compose
 
     assert "x-logging:" in compose
     assert "no-new-privileges:true" in compose

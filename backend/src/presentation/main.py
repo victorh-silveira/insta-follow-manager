@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint."""
+"""Ponto de entrada da aplicação FastAPI."""
 
 import logging
 
@@ -14,6 +14,7 @@ from src.domain.exceptions import (
     NotFollowerError,
     NotFollowingError,
     ProfileNotFoundError,
+    ProfilePersistenceError,
     RateLimitError,
     TwoFactorRequiredError,
 )
@@ -28,14 +29,14 @@ logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
-    """Create and configure the FastAPI application."""
+    """Cria e configura a aplicação FastAPI."""
     settings = get_settings()
     configure_logging(level=settings.log_level, fmt=settings.log_format)
 
     app = FastAPI(
         title="Insta Follow Manager API",
         version="1.0.0",
-        description="Clean Architecture + DDD backend for Instagram follow/unfollow triage.",
+        description="API de triagem de seguidores e contas seguidas no Instagram.",
     )
 
     app.add_middleware(RequestLoggingMiddleware)
@@ -58,47 +59,54 @@ def create_app() -> FastAPI:
 def _register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(ProfileNotFoundError)
     async def handle_not_found(_: Request, exc: ProfileNotFoundError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.domain_error", str(exc), error="ProfileNotFoundError")
+        emit_event(
+            logger, logging.WARNING, "api.domain.rejected", str(exc), error="ProfileNotFoundError"
+        )
         return JSONResponse(status_code=404, content={"detail": str(exc)})
 
     @app.exception_handler(NotFollowingError)
     async def handle_not_following(_: Request, exc: NotFollowingError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.domain_error", str(exc), error="NotFollowingError")
+        emit_event(logger, logging.WARNING, "api.domain.rejected", str(exc), error="NotFollowingError")
         return JSONResponse(status_code=400, content={"detail": str(exc)})
 
     @app.exception_handler(NotFollowerError)
     async def handle_not_follower(_: Request, exc: NotFollowerError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.domain_error", str(exc), error="NotFollowerError")
+        emit_event(logger, logging.WARNING, "api.domain.rejected", str(exc), error="NotFollowerError")
         return JSONResponse(status_code=400, content={"detail": str(exc)})
 
     @app.exception_handler(TwoFactorRequiredError)
     async def handle_two_factor(_: Request, exc: TwoFactorRequiredError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.two_factor_required", str(exc))
+        emit_event(logger, logging.WARNING, "api.auth.two_factor_required", str(exc))
         return JSONResponse(status_code=401, content={"detail": str(exc), "requires_2fa": True})
 
     @app.exception_handler(ChallengeRequiredError)
     async def handle_challenge(_: Request, exc: ChallengeRequiredError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.challenge_required", str(exc))
+        emit_event(logger, logging.WARNING, "api.auth.challenge_required", str(exc))
         return JSONResponse(status_code=401, content={"detail": str(exc), "requires_challenge": True})
 
     @app.exception_handler(GatewayAuthError)
     async def handle_auth_error(_: Request, exc: GatewayAuthError) -> JSONResponse:
-        emit_event(logger, logging.ERROR, "api.gateway_auth_error", str(exc))
+        emit_event(logger, logging.ERROR, "api.auth.failed", str(exc))
         return JSONResponse(status_code=401, content={"detail": str(exc)})
 
     @app.exception_handler(RateLimitError)
     async def handle_rate_limit(_: Request, exc: RateLimitError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.rate_limit", str(exc))
+        emit_event(logger, logging.WARNING, "api.gateway.rate_limited", str(exc))
         return JSONResponse(status_code=429, content={"detail": str(exc)})
 
     @app.exception_handler(GatewayError)
     async def handle_gateway_error(_: Request, exc: GatewayError) -> JSONResponse:
-        emit_event(logger, logging.ERROR, "api.gateway_error", str(exc))
+        emit_event(logger, logging.ERROR, "api.gateway.failed", str(exc))
         return JSONResponse(status_code=502, content={"detail": str(exc)})
+
+    @app.exception_handler(ProfilePersistenceError)
+    async def handle_persistence_error(_: Request, exc: ProfilePersistenceError) -> JSONResponse:
+        emit_event(logger, logging.ERROR, "api.persistence.failed", str(exc))
+        return JSONResponse(status_code=500, content={"detail": str(exc)})
 
     @app.exception_handler(ValueError)
     async def handle_value_error(_: Request, exc: ValueError) -> JSONResponse:
-        emit_event(logger, logging.WARNING, "api.validation_error", str(exc))
+        emit_event(logger, logging.WARNING, "api.validation.failed", str(exc))
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
 

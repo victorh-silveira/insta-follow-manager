@@ -64,6 +64,7 @@ app-install:
 	cd frontend && npm ci
 
 app-lint:
+	$(PYTHON) scripts/operations/clean_workspace.py --area workflows --stage lint
 	@for area in python typescript react nextjs tailwind docker shell json yaml; do \
 		$(PYTHON) scripts/operations/clean_workspace.py --area $$area --stage lint || exit 1; \
 	done

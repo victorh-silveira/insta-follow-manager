@@ -1,4 +1,4 @@
-"""InstagramProfile domain entity."""
+"""Entidade de domínio do perfil do Instagram."""
 
 from dataclasses import dataclass
 
@@ -8,7 +8,7 @@ from src.domain.value_objects.name_bucket import NameBucket, normalize_for_sort
 
 @dataclass
 class InstagramProfile:
-    """Represents an Instagram user in the context of follower/following triage."""
+    """Representa um perfil e seu vínculo com a conta autenticada."""
 
     pk: str
     username: str
@@ -20,26 +20,26 @@ class InstagramProfile:
 
     @property
     def bucket(self) -> str:
-        """Return the A-Z, 0-9, or SPECIAL bucket derived from full_name."""
+        """Obtém a categoria a partir de full_name."""
         return NameBucket.from_display_name(self.full_name).value
 
     @property
     def sort_key(self) -> tuple[str, str]:
-        """Sort alphabetically by normalized full_name, then username."""
+        """Ordena pelo nome completo normalizado e depois pelo nome de usuário."""
         return (normalize_for_sort(self.full_name), self.username.casefold())
 
     def mark_unfollowed(self) -> None:
-        """Transition state after a successful unfollow on Instagram."""
+        """Marca o perfil como não seguido após a confirmação do Instagram."""
         if not self.is_following:
             raise NotFollowingError(
-                f"Profile '{self.username}' (pk={self.pk}) is not in the following list."
+                f"O perfil {self.username} (chave {self.pk}) não consta na lista de contas seguidas."
             )
         self.is_following = False
 
     def mark_follower_removed(self) -> None:
-        """Transition state after removing a follower on Instagram."""
+        """Atualiza o vínculo após a remoção do seguidor."""
         if not self.is_follower:
             raise NotFollowerError(
-                f"Profile '{self.username}' (pk={self.pk}) is not in the followers list."
+                f"O perfil {self.username} (chave {self.pk}) não consta na lista de seguidores."
             )
         self.is_follower = False

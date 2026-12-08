@@ -1,4 +1,4 @@
-"""Use case for computing relationship analytics from cached profiles."""
+"""Indicadores dos relacionamentos armazenados."""
 
 from collections import Counter
 
@@ -7,13 +7,13 @@ from src.domain.repositories.profile_repository import ProfileRepository, Relati
 
 
 class GetRelationshipAnalyticsUseCase:
-    """Computes aggregated relationship and distribution metrics from cached profiles."""
+    """Calcula métricas agregadas de relacionamentos."""
 
     def __init__(self, repository: ProfileRepository) -> None:
         self._repository = repository
 
     def execute(self) -> RelationshipAnalyticsDTO:
-        """Compute relationship KPIs, reciprocity rate, verified counts, and top buckets."""
+        """Calcula reciprocidade, totais de verificados e categorias mais frequentes."""
         following = self._repository.find_by_filter(RelationshipListType.FOLLOWING)
         followers = self._repository.find_by_filter(RelationshipListType.FOLLOWERS)
 

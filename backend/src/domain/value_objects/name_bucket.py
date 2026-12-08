@@ -1,4 +1,4 @@
-"""Value Object for alphabetical bucketing of Instagram display names."""
+"""Objeto de valor para classificação alfabética de nomes."""
 
 from dataclasses import dataclass
 import unicodedata
@@ -10,7 +10,7 @@ ALL_BUCKETS = (*LETTER_BUCKETS, DIGITS_BUCKET, SPECIAL_BUCKET)
 
 
 def normalize_for_sort(text: str) -> str:
-    """Return accent-stripped, lowercase string for consistent alphabetical sorting."""
+    """Normaliza acentos e caixa para a ordenação alfabética."""
     stripped = (text or "").strip()
     decomposed = unicodedata.normalize("NFKD", stripped)
     without_marks = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
@@ -19,17 +19,17 @@ def normalize_for_sort(text: str) -> str:
 
 @dataclass(frozen=True)
 class NameBucket:
-    """Categorizes a profile's display name into A-Z, 0-9, or SPECIAL."""
+    """Classifica o nome de exibição em A-Z, 0-9 ou SPECIAL."""
 
     value: str
 
     def __post_init__(self) -> None:
         if self.value not in ALL_BUCKETS:
-            raise ValueError(f"Invalid NameBucket value: {self.value!r}")
+            raise ValueError(f"Categoria de nome inválida: {self.value!r}")
 
     @classmethod
     def from_display_name(cls, full_name: str | None) -> "NameBucket":
-        """Classify a display name by its first normalized character."""
+        """Classifica pelo primeiro caractere normalizado."""
         cleaned = (full_name or "").strip()
         if not cleaned:
             return cls(SPECIAL_BUCKET)

@@ -1,4 +1,4 @@
-"""SQLite implementation of ProfileRepository."""
+"""Implementação SQLite do repositório de perfis."""
 
 import sqlite3
 
@@ -52,7 +52,7 @@ _COUNT_QUERIES: dict[RelationshipListType, str] = {
 
 
 class SQLiteProfileRepository(ProfileRepository):
-    """Persists and queries cached Instagram profiles in SQLite."""
+    """Persiste e consulta perfis no cache SQLite."""
 
     def __init__(self, db: SQLiteDatabase) -> None:
         self._db = db

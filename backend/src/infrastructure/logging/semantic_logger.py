@@ -1,4 +1,4 @@
-"""Structured semantic logging formatters and configuration (stdout/stderr)."""
+"""Formatação de eventos estruturados para stdout."""
 
 from datetime import UTC, datetime
 import json
@@ -14,7 +14,7 @@ _SENSITIVE_KEYS = frozenset(
 
 
 def _redact_fields(fields: dict[str, Any]) -> dict[str, Any]:
-    """Mask any sensitive credential keys before emitting logs."""
+    """Oculta campos sensíveis antes do registro."""
     sanitized: dict[str, Any] = {}
     for key, value in fields.items():
         if any(sensitive in key.casefold() for sensitive in _SENSITIVE_KEYS):
@@ -26,7 +26,7 @@ def _redact_fields(fields: dict[str, Any]) -> dict[str, Any]:
 
 def _extract_payload(record: logging.LogRecord) -> dict[str, Any]:
     timestamp = datetime.fromtimestamp(record.created, tz=UTC).isoformat()
-    event = getattr(record, "event", "app.log")
+    event = getattr(record, "event", "app.log.emitted")
     raw_fields = getattr(record, "fields", None)
     fields = _redact_fields(raw_fields) if isinstance(raw_fields, dict) else {}
 
@@ -45,7 +45,7 @@ def _extract_payload(record: logging.LogRecord) -> dict[str, Any]:
 
 
 class SemanticJsonFormatter(logging.Formatter):
-    """Formats log records as single-line JSON objects for log aggregators."""
+    """Formata cada evento como um objeto JSON em uma linha."""
 
     def format(self, record: logging.LogRecord) -> str:
         payload = _extract_payload(record)
@@ -53,7 +53,7 @@ class SemanticJsonFormatter(logging.Formatter):
 
 
 class SemanticConsoleFormatter(logging.Formatter):
-    """Formats log records as key=value lines for local development."""
+    """Formata os campos como pares de chave e valor."""
 
     def format(self, record: logging.LogRecord) -> str:
         payload = _extract_payload(record)
@@ -74,7 +74,7 @@ class SemanticConsoleFormatter(logging.Formatter):
 
 
 def configure_logging(level: str = "INFO", fmt: str = "json") -> None:
-    """Configure root logger to emit structured semantic logs to stdout."""
+    """Configura o logger raiz para emitir eventos em stdout."""
     root = logging.getLogger()
     root.handlers.clear()
 
