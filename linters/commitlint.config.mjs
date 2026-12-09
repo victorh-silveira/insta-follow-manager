@@ -1,5 +1,6 @@
 export default {
   extends: ["@commitlint/config-conventional"],
+  defaultIgnores: process.env.COMMITLINT_STDIN !== "1",
 
   plugins: [
     {

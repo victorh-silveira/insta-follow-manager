@@ -94,6 +94,7 @@ Nenhuma entrega pode ser considerada concluida se violar qualquer uma das regras
 - **Execucao Canonica:** Rodar `python scripts/operations/clean_workspace.py --area python --stage test` antes de concluir qualquer tarefa.
 
 ### 5.2 Paridade Pre-Commit, Makefile e GitHub Actions
+- Use Conventional Commits também no título do PR. O GitHub usa esse título para gerar a mensagem de merge, e o CI o valida na abertura e quando o título é editado.
 - Toda verificacao deve ser implementada em `scripts/operations/clean_workspace.py` e invocada via `--area <area> --stage <stage>`.
 - Hooks em `.pre-commit-config.yaml` e steps em `.github/workflows/ci.yml` devem usar obrigatoriamente o formato `<Tecnologia> | <Etapa>` (ex.: `Python | Lint`, `TypeScript | Validate`, `React (ESLint) | Lint`, `Tailwind CSS | Validate`, `Next.js | Build`, `Docker | Lint`, `Shell | Lint`).
 
