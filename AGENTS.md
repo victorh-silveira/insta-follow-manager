@@ -110,7 +110,7 @@ Antes de planejar ou executar tarefas, consulte o artefato correspondente:
 
 - **Regras (`.agents/rules/` — 6 essenciais):** `architecture-senior.mdc`, `engineering.mdc`, `testing.mdc`, `logging.mdc`, `git-commit.mdc`, `infra-docker.mdc`.
 - **Habilidades (`.agents/skills/` — 2 essenciais):** `precommit-ci-sync`, `tdd-workflow`.
-- **Agentes Especialistas (`.agents/agents/` — 3 senior):** `architect.md` (Arquitetura & Sistemas), `qa-tester.md` (QA & Testes), `devops.md` (DevOps & Containers).
+- **Agentes Especialistas (`.agents/agents/` — 11 canonicos):** `arquiteto-de-software-senior.md`, `engenheiro-de-software-senior.md`, `python-senior.md`, `devops-senior.md`, `devops-docker-compose-senior.md`, `devops-github-actions-senior.md`, `ci-cd-senior.md`, `observabilidade-senior.md`, `logging-senior.md`, `qa-senior.md`, `testes-senior.md`.
 
 ### Matriz de Leitura Rapida
 
