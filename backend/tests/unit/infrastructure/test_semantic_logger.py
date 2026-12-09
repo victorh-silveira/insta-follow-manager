@@ -116,3 +116,10 @@ def test_json_formatter_includes_exception_traceback() -> None:
         record.fields = {}
         payload = json.loads(SemanticJsonFormatter().format(record))
         assert "RuntimeError: sample failure" in payload["exception"]
+
+
+def test_console_sem_contexto_omite_request_id() -> None:
+    assert get_request_id() is None
+    mensagem = SemanticConsoleFormatter().format(_build_record("worker.iniciado", "Iniciado"))
+    assert "event=worker.iniciado" in mensagem
+    assert "request_id=" not in mensagem

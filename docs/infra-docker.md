@@ -3,7 +3,7 @@
 ## Praticas Seniores Aplicadas
 
 - **Multi-stage builds**:
-  - `infra/docker/backend.Dockerfile`: `python:3.13.9-slim-bookworm` (`builder` -> `runtime`), copiando apenas `/opt/venv` e `backend/src/`.
+  - `infra/docker/backend.Dockerfile`: `python:3.13.18-slim-bookworm` (`builder` -> `runtime`), copiando apenas `/opt/venv` e `backend/src/`.
   - `infra/docker/frontend.Dockerfile`: `node:22.14-alpine` (`deps` -> `builder` -> `runner`) com Next.js `output: "standalone"`.
 - **Menor Privilegio (`USER`)**:
   - Containers executam como usuarios sem privilegios e sem shell de login (`appuser` e `nextjs`, UID `10001`).

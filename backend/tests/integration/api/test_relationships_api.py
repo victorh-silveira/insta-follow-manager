@@ -19,6 +19,7 @@ from src.domain.exceptions import (
     RateLimitError,
     TwoFactorRequiredError,
 )
+from src.domain.repositories.profile_repository import RelationshipListType
 from src.infrastructure.gateways.mock_instagram_gateway import MockInstagramGateway
 from src.infrastructure.persistence.database import SQLiteDatabase
 from src.infrastructure.persistence.sqlite_profile_repository import SQLiteProfileRepository
@@ -324,3 +325,21 @@ def test_falha_de_persistencia_retorna_erro_estruturado(tmp_path: Path) -> None:
 
     assert resposta.status_code == 500
     assert resposta.json() == {"detail": "Falha ao acessar o repositório de perfis."}
+
+
+def test_sqlite_em_memoria_aceita_conexao() -> None:
+    db = SQLiteDatabase(":memory:")
+    with db.connection() as conn:
+        assert conn.execute("SELECT 1").fetchone()[0] == 1
+
+
+def test_contagem_ignora_categoria_antiga(tmp_path: Path) -> None:
+    db = SQLiteDatabase(str(tmp_path / "historico.db"))
+    with db.connection() as conn:
+        conn.execute(
+            "INSERT INTO profiles (pk, username, full_name, bucket, is_following) "
+            "VALUES ('1', 'ana', 'Ana', 'LEGADO', 1)"
+        )
+    contagens = SQLiteProfileRepository(db).get_bucket_counts(RelationshipListType.FOLLOWING)
+    assert "LEGADO" not in contagens
+    assert sum(contagens.values()) == 0

@@ -7,6 +7,7 @@ pre-commit>=3.5.0              # Gerenciador de ganchos (hooks) do Git para roda
 
 # ---- LINT & QUALIDADE ----
 ruff>=0.8.0                    # Linter e formatador de codigo Python extremamente rapido
+vulture>=2.16                 # Detecta código morto no backend
 
 # ---- SEGURANCA ----
 bandit>=1.8.0                  # Varre o codigo em busca de vulnerabilidades e falhas comuns de seguranca em Python
@@ -17,4 +18,5 @@ pytest-cov==7.1.0              # Relatorio e gate obrigatorio de cobertura de te
 httpx2==2.16.2                 # Cliente HTTP exigido pelo TestClient do FastAPI/Starlette nos testes de integracao
 
 # ---- VALIDACAO YAML ----
-PyYAML>=6.0                    # Parser YAML utilizado pelo clean_workspace.py quando yamllint nao esta instalado
+PyYAML>=6.0                    # Parser das configurações YAML
+yamllint>=1.35.0               # Lint obrigatório no CI e no ambiente local
