@@ -122,6 +122,7 @@ docker-debug-down:
 
 CI_PYTHON ?= $(or $(wildcard backend/.venv-wsl/bin/python backend/.venv/bin/python),$(PYTHON))
 CI_WORKSPACE = $(CI_PYTHON) scripts/operations/clean_workspace.py
+COMMITLINT = npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --verbose
 QUALITY_PYPROJECT := backend/pyproject.toml
 QUALITY_PYTHON_PIN := .python-version
 QUALITY_GATE_TARGETS := gate-python-lint gate-python-validate gate-python-security gate-python-test gate-python-build gate-typescript-lint gate-typescript-validate gate-typescript-security gate-typescript-test gate-typescript-build gate-react-lint gate-react-validate gate-react-security gate-react-test gate-react-build gate-nextjs-lint gate-nextjs-validate gate-nextjs-security gate-nextjs-test gate-nextjs-build gate-tailwind-lint gate-tailwind-validate gate-tailwind-security gate-tailwind-test gate-tailwind-build gate-docker-lint gate-docker-validate gate-docker-security gate-docker-test gate-docker-build gate-shell-lint gate-shell-validate gate-shell-security gate-shell-test gate-shell-build gate-json-lint gate-json-validate gate-json-security gate-json-test gate-json-build gate-yaml-lint gate-yaml-validate gate-yaml-security gate-yaml-test gate-yaml-build gate-workflows-lint
@@ -131,10 +132,12 @@ include linters/quality.mk
 $(filter gate-python-%,$(QUALITY_GATE_TARGETS)): export INSTA_GATE_PYTHON = $(CI_PYTHON)
 
 ci-commitlint:
-	@set -o pipefail; if [[ -n "$$COMMIT_BASE" ]]; then \
-		npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --from "$$COMMIT_BASE" --to HEAD --verbose; \
+	@if [[ "$$COMMITLINT_STDIN" == 1 ]]; then \
+		$(COMMITLINT); \
+	elif [[ -n "$$COMMIT_BASE" ]]; then \
+		$(COMMITLINT) --from "$$COMMIT_BASE" --to HEAD; \
 	else \
-		npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --last --verbose; \
+		$(COMMITLINT) --last; \
 	fi
 
 ci-python: quality-parity

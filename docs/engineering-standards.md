@@ -29,6 +29,7 @@ Cada tecnologia possui um job dedicado no GitHub Actions (`CI - <Tecnologia>`) e
 Configurado em `linters/commitlint.config.mjs`:
 - Formato: `tipo(escopo): assunto em portugues` (linha de corpo com no maximo 100 caracteres).
 - Verbos em ingles no assunto sao bloqueados automaticamente.
+- O GitHub usa o título do PR como assunto do commit de merge. O CI valida os commits e o título na abertura, na reabertura, em novos pushes e na edição do PR. Para reproduzir a validação do título, use `printf '%s\n' "$PR_TITLE" | make ci-commitlint COMMITLINT_STDIN=1`.
 
 ### Ferramentas obrigatórias de validação
 
