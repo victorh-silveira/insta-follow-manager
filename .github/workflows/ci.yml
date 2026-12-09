@@ -213,7 +213,7 @@ jobs:
         run: make ci-workflows CI_PYTHON=python
 
   release:
-    name: CI - Publicação
+    name: CI - Release
     needs: [commitlint, python, typescript, react, nextjs, tailwind, docker, shell, json, yaml, workflows]
     if: >-
       (github.event_name == 'workflow_dispatch' ||
