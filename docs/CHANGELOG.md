@@ -1,3 +1,19 @@
+## [1.5.1](https://github.com/victorh-silveira/insta-follow-manager/compare/v1.5.0...v1.5.1) (2026-12-09)
+
+### Correcoes de Bug
+
+* **ci:** validar o título do PR antes da integração ([#2](https://github.com/victorh-silveira/insta-follow-manager/issues/2)) ([14f0a68](https://github.com/victorh-silveira/insta-follow-manager/commit/14f0a68ed385717ca1d38739e1d31fb27e79e1d3))
+* **repo:** alinhar harness e gates de qualidade ([47b609a](https://github.com/victorh-silveira/insta-follow-manager/commit/47b609a75f8707e6fdd796cbcd56c49c7c528124))
+* **repo:** usar ambiente do backend no CI ([d41746b](https://github.com/victorh-silveira/insta-follow-manager/commit/d41746bc9463ffe3cd2086f4f1c42c563cf2df77))
+
+### Refatoracoes Tecnicas
+
+* **repo:** consolidar arquitetura hexagonal, testes, infra e harness ([db34deb](https://github.com/victorh-silveira/insta-follow-manager/commit/db34deb32205616518384e61bc0fe10f600bfc04))
+
+### Documentacao
+
+* **repo:** padroniza badges do readme no estilo for-the-badge ([dda4715](https://github.com/victorh-silveira/insta-follow-manager/commit/dda47159405dde5aec7cdbda760b169eb7da0285))
+
 ## [1.5.0](https://github.com/victorh-silveira/insta-follow-manager/compare/v1.4.0...v1.5.0) (2026-11-21)
 
 ### Funcionalidades
