@@ -5,7 +5,7 @@ description: Garante paridade bidirecional entre pre-commit, Makefile e GitHub A
 
 # Pre-Commit & CI Bidirectional Sync — Insta Follow Manager
 
-Habilidade operacional obrigatoria para criacao, alteracao e auditoria de verificacoes de qualidade, lint, build e testes no repositorio **Insta Follow Manager**. Garante sincronizacao bidirecional estrita entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`, centralizando toda a logica de execucao em `scripts/operations/clean_workspace.py`, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e `.agents/rules/engineering.mdc`.
+Habilidade operacional obrigatoria para criacao, alteracao e auditoria de verificacoes de qualidade, lint, build e testes no repositorio **Insta Follow Manager**. Garante sincronizacao bidirecional estrita entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`, centralizando toda a logica de execucao em `scripts/operations/clean_workspace.py`, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e `.agents/rules/insta-engineering.mdc`.
 
 ---
 

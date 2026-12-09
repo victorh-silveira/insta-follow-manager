@@ -5,7 +5,7 @@ description: Fluxo padrao de desenvolvimento orientado a testes para o backend e
 
 # TDD Workflow — Insta Follow Manager
 
-Habilidade operacional obrigatoria para desenvolvimento orientado a testes (Test-Driven Development) no repositorio **Insta Follow Manager**. Define o ciclo soberano Red-Green-Refactor para regras de dominio, casos de uso, rotas REST, persistencia e contratos com o frontend, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e `.agents/rules/testing.mdc`.
+Habilidade operacional obrigatoria para desenvolvimento orientado a testes (Test-Driven Development) no repositorio **Insta Follow Manager**. Define o ciclo soberano Red-Green-Refactor para regras de dominio, casos de uso, rotas REST, persistencia e contratos com o frontend, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e `.agents/rules/insta-testing.mdc`.
 
 ---
 
@@ -85,7 +85,7 @@ Rejeite imediatamente qualquer entrega que apresente:
 
 ## 6. Fontes Canonicas e Protocolo de Execucao (Definition of Done)
 
-Antes de iniciar qualquer ciclo de desenvolvimento, consulte `AGENTS.md`, `docs/engineering-standards.md` e `.agents/rules/testing.mdc`. Execute obrigatoriamente na ordem:
+Antes de iniciar qualquer ciclo de desenvolvimento, consulte `AGENTS.md`, `docs/engineering-standards.md` e `.agents/rules/insta-testing.mdc`. Execute obrigatoriamente na ordem:
 
 1. **Especificar (Red):** Escreva ou atualize os testes unitarios em `backend/tests/unit/` utilizando `InMemoryProfileRepository` e `FakeInstagramGateway` (e testes de integracao FastAPI + SQLite em `backend/tests/integration/`, quando aplicavel), sem comentarios (`#`), e execute para confirmar a falha inicial.
 2. **Implementar (Green):** Desenvolva a solucao minima nas camadas adequadas (`domain`, `application`, `infrastructure`, `presentation`) mantendo `backend/src/domain/` puro e zero comentarios em `src` e `infra`.

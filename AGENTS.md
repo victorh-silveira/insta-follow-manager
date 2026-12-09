@@ -108,7 +108,7 @@ Nenhuma entrega pode ser considerada concluida se violar qualquer uma das regras
 
 Antes de planejar ou executar tarefas, consulte o artefato correspondente:
 
-- **Regras (`.agents/rules/` — 6 essenciais):** `architecture-senior.mdc`, `engineering.mdc`, `testing.mdc`, `logging.mdc`, `git-commit.mdc`, `infra-docker.mdc`.
+- **Regras (`.agents/rules/` — 6 essenciais):** `insta-architecture-senior.mdc`, `insta-engineering.mdc`, `insta-testing.mdc`, `insta-logging.mdc`, `insta-git-commit.mdc`, `insta-infra-docker.mdc`.
 - **Habilidades (`.agents/skills/` — 2 essenciais):** `precommit-ci-sync`, `tdd-workflow`.
 - **Agentes Especialistas (`.agents/agents/` — 11 canonicos):** `arquiteto-de-software-senior.md`, `engenheiro-de-software-senior.md`, `python-senior.md`, `devops-senior.md`, `devops-docker-compose-senior.md`, `devops-github-actions-senior.md`, `ci-cd-senior.md`, `observabilidade-senior.md`, `logging-senior.md`, `qa-senior.md`, `testes-senior.md`.
 
@@ -116,12 +116,12 @@ Antes de planejar ou executar tarefas, consulte o artefato correspondente:
 
 | Tarefa | Documento Principal | Regra / Skill Obrigatoria |
 | :--- | :--- | :--- |
-| **Arquitetura DDD / Clean / SOLID** | `docs/arquitetura.md` | `.agents/rules/architecture-senior.mdc` |
-| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/engineering.mdc` + `precommit-ci-sync` |
-| **Testes Automatizados (`pytest` / TDD)** | `docs/engineering-standards.md` | `.agents/rules/testing.mdc` + `tdd-workflow` |
-| **Logging Semantico e Rastreabilidade** | `docs/engineering-standards.md` | `.agents/rules/logging.mdc` |
-| **Commits PT-BR e Commitlint** | `linters/README.md` | `.agents/rules/git-commit.mdc` |
-| **Dockerfiles e Compose Senior** | `docs/infra-docker.md` | `.agents/rules/infra-docker.mdc` |
+| **Arquitetura DDD / Clean / SOLID** | `docs/arquitetura.md` | `.agents/rules/insta-architecture-senior.mdc` |
+| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/insta-engineering.mdc` + `precommit-ci-sync` |
+| **Testes Automatizados (`pytest` / TDD)** | `docs/engineering-standards.md` | `.agents/rules/insta-testing.mdc` + `tdd-workflow` |
+| **Logging Semantico e Rastreabilidade** | `docs/engineering-standards.md` | `.agents/rules/insta-logging.mdc` |
+| **Commits PT-BR e Commitlint** | `linters/README.md` | `.agents/rules/insta-git-commit.mdc` |
+| **Dockerfiles e Compose Senior** | `docs/infra-docker.md` | `.agents/rules/insta-infra-docker.mdc` |
 
 ---
 
