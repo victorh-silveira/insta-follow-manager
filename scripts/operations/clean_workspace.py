@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -20,6 +21,8 @@ _SENSITIVE_KEY_RE = re.compile(r"(password|secret|token|api_key|private_key)\s*[
 
 def resolve_backend_python() -> str:
     """Seleciona o interpretador do ambiente virtual do backend para o sistema atual."""
+    if python := os.environ.get("INSTA_GATE_PYTHON"):
+        return str(Path(shutil.which(python) or python).absolute())
     if sys.platform == "win32":
         candidates = [BACKEND_DIR / ".venv" / "Scripts" / "python.exe"]
     else:
@@ -46,11 +49,12 @@ def run_cmd(cmd: list[str], cwd: Path) -> int:
 def iter_project_files(*extensions: str) -> list[Path]:
     """Lista os arquivos do projeto pelas extensões solicitadas."""
     matched: list[Path] = []
-    for path in ROOT_DIR.rglob("*"):
-        if any(part in IGNORED_DIRS for part in path.parts):
-            continue
-        if path.is_file() and path.suffix.lower() in extensions:
-            matched.append(path)
+    for root, dirs, files in os.walk(ROOT_DIR):
+        dirs[:] = [name for name in dirs if name not in IGNORED_DIRS]
+        for name in files:
+            path = Path(root) / name
+            if path.suffix.lower() in extensions:
+                matched.append(path)
     return sorted(matched)
 
 
@@ -62,7 +66,8 @@ def run_python(stage: str, coverage_fail_under: int) -> int:
     py = resolve_backend_python()
     if stage == "lint":
         rc = run_cmd([py, "-m", "ruff", "check", "src", "tests"], BACKEND_DIR)
-        return rc or run_cmd([py, "-m", "ruff", "format", "--check", "src", "tests"], BACKEND_DIR)
+        rc = rc or run_cmd([py, "-m", "ruff", "format", "--check", "src", "tests"], BACKEND_DIR)
+        return rc or run_cmd([py, "-m", "vulture"], BACKEND_DIR)
 
     if stage == "validate":
         return run_cmd([py, "-m", "compileall", "-q", "src", "tests"], BACKEND_DIR)
@@ -75,9 +80,8 @@ def run_python(stage: str, coverage_fail_under: int) -> int:
         return rc or run_cmd([py, "-m", "bandit", "-r", "src", "-ll"], BACKEND_DIR)
 
     if stage == "test":
-        cmd = [py, "-m", "pytest", "--cov=src", "--cov-report=term-missing"]
-        if coverage_fail_under > 0:
-            cmd.append(f"--cov-fail-under={coverage_fail_under}")
+        cmd = [py, "-m", "pytest", "--cov=src", "--cov-branch", "--cov-report=term-missing"]
+        cmd.append(f"--cov-fail-under={coverage_fail_under}")
         return run_cmd(cmd, BACKEND_DIR)
 
     if stage == "build":
@@ -217,33 +221,15 @@ def run_docker(stage: str) -> int:
         infra_docker / "frontend.Dockerfile",
     ]
     if stage == "lint":
-        if shutil.which("hadolint"):
-            for df in dockerfiles:
-                rc = run_cmd(["hadolint", str(df)], ROOT_DIR)
-                if rc != 0:
-                    return rc
-            return 0
         for df in dockerfiles:
-            content = df.read_text(encoding="utf-8")
-            if "USER " not in content or "HEALTHCHECK " not in content:
-                return 1
+            rc = run_cmd(["hadolint", str(df)], ROOT_DIR)
+            if rc:
+                return rc
         return 0
     if stage == "validate":
-        if shutil.which("docker"):
-            return run_cmd(
-                ["docker", "compose", "-f", str(compose_file), "config", "--quiet"],
-                ROOT_DIR,
-            )
-        return 0
+        return run_cmd(["docker", "compose", "-f", str(compose_file), "config", "--quiet"], ROOT_DIR)
     if stage == "security":
-        if shutil.which("trivy"):
-            return run_cmd(["trivy", "config", "--severity", "HIGH,CRITICAL", "."], ROOT_DIR)
-        for df in dockerfiles:
-            content = df.read_text(encoding="utf-8")
-            if _SENSITIVE_KEY_RE.search(content):
-                print(f"[clean_workspace] Possivel segredo hardcoded em {df}.")
-                return 1
-        return 0
+        return run_cmd(["trivy", "config", "--exit-code", "1", "--severity", "HIGH,CRITICAL", "infra"], ROOT_DIR)
     if stage == "test":
         for df in dockerfiles:
             content = df.read_text(encoding="utf-8")
@@ -252,12 +238,7 @@ def run_docker(stage: str) -> int:
                 return 1
         return 0
     if stage == "build":
-        if shutil.which("docker"):
-            return run_cmd(
-                ["docker", "compose", "-f", str(compose_file), "build"],
-                ROOT_DIR,
-            )
-        return 0
+        return run_cmd(["docker", "compose", "-f", str(compose_file), "build"], ROOT_DIR)
     return 0
 
 
@@ -267,14 +248,7 @@ def run_shell(stage: str) -> int:
     if not rel_scripts:
         return 0
     if stage == "lint":
-        if shutil.which("shellcheck"):
-            return run_cmd(["shellcheck", *rel_scripts], ROOT_DIR)
-        if shutil.which("bash"):
-            for s in rel_scripts:
-                rc = run_cmd(["bash", "-n", s], ROOT_DIR)
-                if rc != 0:
-                    return rc
-        return 0
+        return run_cmd(["shellcheck", *rel_scripts], ROOT_DIR)
     if stage == "validate":
         for s in scripts:
             if "set -euo pipefail" not in s.read_text(encoding="utf-8"):
@@ -288,11 +262,10 @@ def run_shell(stage: str) -> int:
                 return 1
         return 0
     if stage in {"test", "build"}:
-        if shutil.which("bash"):
-            for s in rel_scripts:
-                rc = run_cmd(["bash", "-n", s], ROOT_DIR)
-                if rc != 0:
-                    return rc
+        for s in rel_scripts:
+            rc = run_cmd(["bash", "-n", s], ROOT_DIR)
+            if rc != 0:
+                return rc
         return 0
     return 0
 
@@ -327,9 +300,7 @@ def run_yaml(stage: str) -> int:
     rel_files = [f.relative_to(ROOT_DIR).as_posix() for f in files]
     py = resolve_backend_python()
     if stage == "lint":
-        if shutil.which("yamllint"):
-            return run_cmd(["yamllint", "-c", ".yamllint.yaml", *rel_files], ROOT_DIR)
-        stage = "validate"
+        return run_cmd([py, "-m", "yamllint", "-c", ".yamllint.yaml", *rel_files], ROOT_DIR)
     if stage in {"validate", "build"}:
         for rel_path in rel_files:
             rc = run_cmd(
@@ -357,7 +328,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Bidirectional Clean Workspace & CI/CD Runner")
     parser.add_argument(
         "--area",
-        required=True,
+        default="python",
         choices=[
             "python",
             "typescript",
@@ -375,10 +346,14 @@ def main() -> int:
     parser.add_argument(
         "--stage",
         required=True,
-        choices=["lint", "validate", "security", "test", "build", "clean"],
+        choices=["lint", "validate", "security", "test", "pytest", "build", "clean"],
     )
-    parser.add_argument("--coverage-fail-under", type=int, default=100)
+    parser.add_argument("--coverage-fail-under", type=int, choices=(100,), default=100)
     args = parser.parse_args()
+    if args.stage == "pytest":
+        args.stage = "test"
+    if args.area == "all" and args.stage != "clean":
+        parser.error("Use make ci-quality para executar os gates de todas as áreas.")
 
     if args.area == "workflows":
         if args.stage != "lint":

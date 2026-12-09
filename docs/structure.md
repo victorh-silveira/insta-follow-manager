@@ -2,7 +2,7 @@
 
 ```text
 insta-follow-manager/
-├── .python-version              # SSOT da versao Python (3.13.9)
+├── .python-version              # SSOT da versao Python (3.13.18)
 ├── .node-version                # SSOT da versao Node.js (22.14.0)
 ├── .dockerignore                # Exclusoes para builds Docker com contexto raiz
 ├── Makefile                     # Automacao local (qualidade, testes e Docker)

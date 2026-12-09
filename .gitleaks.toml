@@ -1,16 +1,16 @@
-title = "Insta Follow Manager - Gitleaks Config"
+title = "insta-follow-manager - Gitleaks"
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Arquivos de exemplo, testes unitarios e dependencias locais ignoradas"
+description = "Exceções locais mantidas para exemplos, fixtures ou artefatos"
 paths = [
-  '''backend/\.env\.example$''',
-  '''backend/\.venv/.*''',
-  '''backend/\.venv-wsl/.*''',
-  '''backend/tests/.*''',
-  '''backend/src/infrastructure/gateways/mock_instagram_gateway\.py$''',
-  '''frontend/node_modules/.*''',
-  '''frontend/\.next/.*''',
+    '''backend/\.env\.example$''',
+    '''backend/\.venv/.*''',
+    '''backend/\.venv-wsl/.*''',
+    '''backend/tests/.*''',
+    '''backend/src/infrastructure/gateways/mock_instagram_gateway\.py$''',
+    '''frontend/node_modules/.*''',
+    '''frontend/\.next/.*''',
 ]

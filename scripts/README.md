@@ -1,5 +1,10 @@
-# Scripts Operacionais
+# Scripts do projeto
 
-Scripts de automacao, qualidade e manutencao do workspace:
+Use `make ci-local` para executar a matriz de qualidade e `make app-clean` para a limpeza local. O ponto de entrada do runner fica em [`scripts/operations/clean_workspace.py`](../scripts/operations/clean_workspace.py).
 
-- [`operations/clean_workspace.py`](operations/clean_workspace.py): orquestrador unico bidirecional executado pelo `Makefile`, `.pre-commit-config.yaml` e `.github/workflows/ci.yml` (`Lint`, `Validate`, `Seguranca`, `Testes`, `Build` e `Clean`).
+- [Comandos e requisitos locais](../docs/agent-coverage.md)
+- [Estrutura do repositório](../docs/structure.md)
+
+## Diretórios de implementação
+
+- [`scripts/operations/`](../scripts/operations/)

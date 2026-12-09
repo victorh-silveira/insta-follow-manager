@@ -335,3 +335,21 @@ def test_instagrapi_gateway_enriches_account_with_user_info_and_fallback(
     fallback_account = resumed_gateway.get_auth_status()
     assert fallback_account.is_authenticated is True
     assert fallback_account.media_count is None
+
+
+def test_restaura_sessao_sem_id_e_encerra_duas_vezes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cliente = _FakeClient()
+    cliente.sessionid = ""
+    cliente.user_info = lambda _uid: SimpleNamespace(is_verified=True)
+    monkeypatch.setattr(gw_module, "Client", lambda: cliente)
+    arquivo = tmp_path / "sessao.json"
+    arquivo.write_text("{}", encoding="utf-8")
+    gateway = InstagrapiGateway(session_path=str(arquivo))
+    conta = gateway.get_auth_status()
+    assert conta.is_authenticated and conta.is_verified
+    assert conta.is_private is None
+    gateway.logout()
+    gateway.logout()
+    assert not arquivo.exists()

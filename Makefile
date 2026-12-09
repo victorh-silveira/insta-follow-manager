@@ -26,6 +26,9 @@ RESET  := \033[0m
 	docker-debug-up docker-debug-down
 
 help:
+	@echo "  ci-quality               - Executa os gates técnicos do pre-commit e do CI"
+	@echo "  ci-local                 - Executa todos os gates exigidos pelo CI"
+	@echo "  clean-workspace          - Executa uma etapa, por exemplo AREA=python STAGE=test"
 	@echo -e "$(BLUE)========================================================================$(RESET)"
 	@echo -e "$(GREEN)                 INSTA FOLLOW MANAGER - MENU DE AJUDA                   $(RESET)"
 	@echo -e "$(BLUE)========================================================================$(RESET)"
@@ -62,35 +65,6 @@ help:
 app-install:
 	cd backend && $(PYTHON) -m venv .venv && ./.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 	cd frontend && npm ci
-
-app-lint:
-	$(PYTHON) scripts/operations/clean_workspace.py --area workflows --stage lint
-	@for area in python typescript react nextjs tailwind docker shell json yaml; do \
-		$(PYTHON) scripts/operations/clean_workspace.py --area $$area --stage lint || exit 1; \
-	done
-
-app-validate:
-	@for area in python typescript react nextjs tailwind docker shell json yaml; do \
-		$(PYTHON) scripts/operations/clean_workspace.py --area $$area --stage validate || exit 1; \
-	done
-
-app-security:
-	@for area in python typescript react nextjs tailwind docker shell json yaml; do \
-		$(PYTHON) scripts/operations/clean_workspace.py --area $$area --stage security || exit 1; \
-	done
-
-app-test:
-	@for area in python typescript react nextjs tailwind docker shell json yaml; do \
-		$(PYTHON) scripts/operations/clean_workspace.py --area $$area --stage test --coverage-fail-under 100 || exit 1; \
-	done
-
-app-build:
-	@for area in python typescript react nextjs tailwind docker shell json yaml; do \
-		$(PYTHON) scripts/operations/clean_workspace.py --area $$area --stage build || exit 1; \
-	done
-
-app-clean:
-	$(PYTHON) scripts/operations/clean_workspace.py --area all --stage clean
 
 app-pre-commit:
 	bash linters/git-hooks/install.sh
@@ -145,3 +119,212 @@ docker-debug-up:
 
 docker-debug-down:
 	$(DOCKER_COMPOSE) --profile debug down
+
+CI_PYTHON ?= $(or $(wildcard backend/.venv-wsl/bin/python backend/.venv/bin/python),$(PYTHON))
+CI_WORKSPACE = $(CI_PYTHON) scripts/operations/clean_workspace.py
+QUALITY_PYPROJECT := backend/pyproject.toml
+QUALITY_PYTHON_PIN := .python-version
+QUALITY_GATE_TARGETS := gate-python-lint gate-python-validate gate-python-security gate-python-test gate-python-build gate-typescript-lint gate-typescript-validate gate-typescript-security gate-typescript-test gate-typescript-build gate-react-lint gate-react-validate gate-react-security gate-react-test gate-react-build gate-nextjs-lint gate-nextjs-validate gate-nextjs-security gate-nextjs-test gate-nextjs-build gate-tailwind-lint gate-tailwind-validate gate-tailwind-security gate-tailwind-test gate-tailwind-build gate-docker-lint gate-docker-validate gate-docker-security gate-docker-test gate-docker-build gate-shell-lint gate-shell-validate gate-shell-security gate-shell-test gate-shell-build gate-json-lint gate-json-validate gate-json-security gate-json-test gate-json-build gate-yaml-lint gate-yaml-validate gate-yaml-security gate-yaml-test gate-yaml-build gate-workflows-lint
+QUALITY_CLEAN_AREA := all
+include linters/quality.mk
+
+$(filter gate-python-%,$(QUALITY_GATE_TARGETS)): export INSTA_GATE_PYTHON = $(CI_PYTHON)
+
+ci-commitlint:
+	@set -o pipefail; if [[ -n "$$COMMIT_BASE" ]]; then \
+		npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --from "$$COMMIT_BASE" --to HEAD --verbose; \
+	else \
+		npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --last --verbose; \
+	fi
+
+ci-python: quality-parity
+	+@set -e; for gate in gate-python-lint gate-python-validate gate-python-security gate-python-test gate-python-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-typescript:
+	+@set -e; for gate in gate-typescript-lint gate-typescript-validate gate-typescript-security gate-typescript-test gate-typescript-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-react:
+	+@set -e; for gate in gate-react-lint gate-react-validate gate-react-security gate-react-test gate-react-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-nextjs:
+	+@set -e; for gate in gate-nextjs-lint gate-nextjs-validate gate-nextjs-security gate-nextjs-test gate-nextjs-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-tailwind:
+	+@set -e; for gate in gate-tailwind-lint gate-tailwind-validate gate-tailwind-security gate-tailwind-test gate-tailwind-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-docker:
+	+@set -e; for gate in gate-docker-lint gate-docker-validate gate-docker-security gate-docker-test gate-docker-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-shell:
+	+@set -e; for gate in gate-shell-lint gate-shell-validate gate-shell-security gate-shell-test gate-shell-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-json:
+	+@set -e; for gate in gate-json-lint gate-json-validate gate-json-security gate-json-test gate-json-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-yaml:
+	+@set -e; for gate in gate-yaml-lint gate-yaml-validate gate-yaml-security gate-yaml-test gate-yaml-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-workflows:
+	+@set -e; for gate in gate-workflows-lint; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+gate-python-lint: quality-python-version
+	$(CI_WORKSPACE) --area python --stage lint
+
+gate-python-validate: quality-python-version
+	$(CI_WORKSPACE) --area python --stage validate
+
+gate-python-security: quality-python-version
+	$(CI_WORKSPACE) --area python --stage security
+
+gate-python-test: quality-python-version
+	$(CI_WORKSPACE) --area python --stage test --coverage-fail-under 100
+
+gate-python-build: quality-python-version
+	$(CI_WORKSPACE) --area python --stage build
+
+gate-typescript-lint:
+	$(CI_WORKSPACE) --area typescript --stage lint
+
+gate-typescript-validate:
+	$(CI_WORKSPACE) --area typescript --stage validate
+
+gate-typescript-security:
+	$(CI_WORKSPACE) --area typescript --stage security
+
+gate-typescript-test:
+	$(CI_WORKSPACE) --area typescript --stage test
+
+gate-typescript-build:
+	$(CI_WORKSPACE) --area typescript --stage build
+
+gate-react-lint:
+	$(CI_WORKSPACE) --area react --stage lint
+
+gate-react-validate:
+	$(CI_WORKSPACE) --area react --stage validate
+
+gate-react-security:
+	$(CI_WORKSPACE) --area react --stage security
+
+gate-react-test:
+	$(CI_WORKSPACE) --area react --stage test
+
+gate-react-build:
+	$(CI_WORKSPACE) --area react --stage build
+
+gate-nextjs-lint:
+	$(CI_WORKSPACE) --area nextjs --stage lint
+
+gate-nextjs-validate:
+	$(CI_WORKSPACE) --area nextjs --stage validate
+
+gate-nextjs-security:
+	$(CI_WORKSPACE) --area nextjs --stage security
+
+gate-nextjs-test:
+	$(CI_WORKSPACE) --area nextjs --stage test
+
+gate-nextjs-build:
+	$(CI_WORKSPACE) --area nextjs --stage build
+
+gate-tailwind-lint:
+	$(CI_WORKSPACE) --area tailwind --stage lint
+
+gate-tailwind-validate:
+	$(CI_WORKSPACE) --area tailwind --stage validate
+
+gate-tailwind-security:
+	$(CI_WORKSPACE) --area tailwind --stage security
+
+gate-tailwind-test:
+	$(CI_WORKSPACE) --area tailwind --stage test
+
+gate-tailwind-build:
+	$(CI_WORKSPACE) --area tailwind --stage build
+
+gate-docker-lint:
+	$(CI_WORKSPACE) --area docker --stage lint
+
+gate-docker-validate:
+	$(CI_WORKSPACE) --area docker --stage validate
+
+gate-docker-security:
+	$(CI_WORKSPACE) --area docker --stage security
+
+gate-docker-test:
+	$(CI_WORKSPACE) --area docker --stage test
+
+gate-docker-build:
+	$(CI_WORKSPACE) --area docker --stage build
+
+gate-shell-lint:
+	$(CI_WORKSPACE) --area shell --stage lint
+
+gate-shell-validate:
+	$(CI_WORKSPACE) --area shell --stage validate
+
+gate-shell-security:
+	$(CI_WORKSPACE) --area shell --stage security
+
+gate-shell-test:
+	$(CI_WORKSPACE) --area shell --stage test
+
+gate-shell-build:
+	$(CI_WORKSPACE) --area shell --stage build
+
+gate-json-lint:
+	$(CI_WORKSPACE) --area json --stage lint
+
+gate-json-validate:
+	$(CI_WORKSPACE) --area json --stage validate
+
+gate-json-security:
+	$(CI_WORKSPACE) --area json --stage security
+
+gate-json-test:
+	$(CI_WORKSPACE) --area json --stage test
+
+gate-json-build:
+	$(CI_WORKSPACE) --area json --stage build
+
+gate-yaml-lint:
+	$(CI_WORKSPACE) --area yaml --stage lint
+
+gate-yaml-validate:
+	$(CI_WORKSPACE) --area yaml --stage validate
+
+gate-yaml-security:
+	$(CI_WORKSPACE) --area yaml --stage security
+
+gate-yaml-test:
+	$(CI_WORKSPACE) --area yaml --stage test
+
+gate-yaml-build:
+	$(CI_WORKSPACE) --area yaml --stage build
+
+gate-workflows-lint:
+	$(CI_WORKSPACE) --area workflows --stage lint
+
+.PHONY: ci-local ci-quality ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows $(QUALITY_GATE_TARGETS)
+ci-local: ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows
+ci-quality: ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows

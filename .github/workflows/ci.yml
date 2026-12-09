@@ -6,17 +6,6 @@ env:
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/**"
-      - ".pre-commit-config.yaml"
-      - "linters/**"
-      - "scripts/**"
-      - "backend/**"
-      - "frontend/**"
-      - "infra/docker/**"
-      - ".python-version"
-      - ".node-version"
-      - "Makefile"
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -42,16 +31,9 @@ jobs:
         uses: ./.github/actions/ci/setup-node
       - name: Commitlint (Conventional Commits)
         shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            npx --yes -p @commitlint/cli -p @commitlint/config-conventional \
-              commitlint --config linters/commitlint.config.mjs \
-              --from "origin/${{ github.base_ref }}" --to "HEAD" --verbose
-          else
-            git log -1 --pretty=format:"%B" | npx --yes -p @commitlint/cli \
-              -p @commitlint/config-conventional commitlint \
-              --config linters/commitlint.config.mjs --verbose
-          fi
+        env:
+          COMMIT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: make ci-commitlint
 
   python:
     name: CI - Python
@@ -74,16 +56,8 @@ jobs:
           python -m venv backend/.venv
           backend/.venv/bin/pip install --upgrade pip
           backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
-      - name: Python | Lint
-        run: python scripts/operations/clean_workspace.py --area python --stage lint
-      - name: Python | Validate
-        run: python scripts/operations/clean_workspace.py --area python --stage validate
-      - name: Python | Seguranca
-        run: python scripts/operations/clean_workspace.py --area python --stage security
-      - name: Python | Testes
-        run: python scripts/operations/clean_workspace.py --area python --stage test --coverage-fail-under 100
-      - name: Python | Build
-        run: python scripts/operations/clean_workspace.py --area python --stage build
+      - name: Gates locais de python
+        run: make ci-python CI_PYTHON=python
 
   typescript:
     name: CI - TypeScript
@@ -100,16 +74,8 @@ jobs:
       - name: Instalar dependencias Node
         working-directory: frontend
         run: npm ci
-      - name: TypeScript | Lint
-        run: python scripts/operations/clean_workspace.py --area typescript --stage lint
-      - name: TypeScript | Validate
-        run: python scripts/operations/clean_workspace.py --area typescript --stage validate
-      - name: TypeScript | Seguranca
-        run: python scripts/operations/clean_workspace.py --area typescript --stage security
-      - name: TypeScript | Testes
-        run: python scripts/operations/clean_workspace.py --area typescript --stage test
-      - name: TypeScript | Build
-        run: python scripts/operations/clean_workspace.py --area typescript --stage build
+      - name: Gates locais de typescript
+        run: make ci-typescript CI_PYTHON=python
 
   react:
     name: CI - React
@@ -126,16 +92,8 @@ jobs:
       - name: Instalar dependencias Node
         working-directory: frontend
         run: npm ci
-      - name: React | Lint
-        run: python scripts/operations/clean_workspace.py --area react --stage lint
-      - name: React | Validate
-        run: python scripts/operations/clean_workspace.py --area react --stage validate
-      - name: React | Seguranca
-        run: python scripts/operations/clean_workspace.py --area react --stage security
-      - name: React | Testes
-        run: python scripts/operations/clean_workspace.py --area react --stage test
-      - name: React | Build
-        run: python scripts/operations/clean_workspace.py --area react --stage build
+      - name: Gates locais de react
+        run: make ci-react CI_PYTHON=python
 
   nextjs:
     name: CI - Next.js
@@ -152,16 +110,8 @@ jobs:
       - name: Instalar dependencias Node
         working-directory: frontend
         run: npm ci
-      - name: Next.js | Lint
-        run: python scripts/operations/clean_workspace.py --area nextjs --stage lint
-      - name: Next.js | Validate
-        run: python scripts/operations/clean_workspace.py --area nextjs --stage validate
-      - name: Next.js | Seguranca
-        run: python scripts/operations/clean_workspace.py --area nextjs --stage security
-      - name: Next.js | Testes
-        run: python scripts/operations/clean_workspace.py --area nextjs --stage test
-      - name: Next.js | Build
-        run: python scripts/operations/clean_workspace.py --area nextjs --stage build
+      - name: Gates locais de nextjs
+        run: make ci-nextjs CI_PYTHON=python
 
   tailwind:
     name: CI - Tailwind CSS
@@ -178,16 +128,8 @@ jobs:
       - name: Instalar dependencias Node
         working-directory: frontend
         run: npm ci
-      - name: Tailwind CSS | Lint
-        run: python scripts/operations/clean_workspace.py --area tailwind --stage lint
-      - name: Tailwind CSS | Validate
-        run: python scripts/operations/clean_workspace.py --area tailwind --stage validate
-      - name: Tailwind CSS | Seguranca
-        run: python scripts/operations/clean_workspace.py --area tailwind --stage security
-      - name: Tailwind CSS | Testes
-        run: python scripts/operations/clean_workspace.py --area tailwind --stage test
-      - name: Tailwind CSS | Build
-        run: python scripts/operations/clean_workspace.py --area tailwind --stage build
+      - name: Gates locais de tailwind
+        run: make ci-tailwind CI_PYTHON=python
 
   docker:
     name: CI - Docker
@@ -204,16 +146,12 @@ jobs:
           curl -fsSL -o /tmp/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
           chmod +x /tmp/hadolint
           sudo mv /tmp/hadolint /usr/local/bin/hadolint
-      - name: Docker | Lint
-        run: python scripts/operations/clean_workspace.py --area docker --stage lint
-      - name: Docker | Validate
-        run: python scripts/operations/clean_workspace.py --area docker --stage validate
-      - name: Docker | Seguranca
-        run: python scripts/operations/clean_workspace.py --area docker --stage security
-      - name: Docker | Testes
-        run: python scripts/operations/clean_workspace.py --area docker --stage test
-      - name: Docker | Build
-        run: python scripts/operations/clean_workspace.py --area docker --stage build
+      - name: Instalar Trivy
+        uses: aquasecurity/setup-trivy@v0.2.6
+        with:
+          version: v0.74.0
+      - name: Gates locais de docker
+        run: make ci-docker CI_PYTHON=python
 
   shell:
     name: CI - Shell
@@ -224,16 +162,10 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Python
         uses: ./.github/actions/ci/setup-python
-      - name: Shell | Lint
-        run: python scripts/operations/clean_workspace.py --area shell --stage lint
-      - name: Shell | Validate
-        run: python scripts/operations/clean_workspace.py --area shell --stage validate
-      - name: Shell | Seguranca
-        run: python scripts/operations/clean_workspace.py --area shell --stage security
-      - name: Shell | Testes
-        run: python scripts/operations/clean_workspace.py --area shell --stage test
-      - name: Shell | Build
-        run: python scripts/operations/clean_workspace.py --area shell --stage build
+      - name: Preparar ShellCheck
+        run: command -v shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
+      - name: Gates locais de shell
+        run: make ci-shell CI_PYTHON=python
 
   json:
     name: CI - JSON
@@ -244,16 +176,8 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Python
         uses: ./.github/actions/ci/setup-python
-      - name: JSON | Lint
-        run: python scripts/operations/clean_workspace.py --area json --stage lint
-      - name: JSON | Validate
-        run: python scripts/operations/clean_workspace.py --area json --stage validate
-      - name: JSON | Seguranca
-        run: python scripts/operations/clean_workspace.py --area json --stage security
-      - name: JSON | Testes
-        run: python scripts/operations/clean_workspace.py --area json --stage test
-      - name: JSON | Build
-        run: python scripts/operations/clean_workspace.py --area json --stage build
+      - name: Gates locais de json
+        run: make ci-json CI_PYTHON=python
 
   yaml:
     name: CI - YAML
@@ -266,16 +190,8 @@ jobs:
         uses: ./.github/actions/ci/setup-python
       - name: Instalar PyYAML e Yamllint
         run: pip install pyyaml yamllint
-      - name: YAML | Lint
-        run: python scripts/operations/clean_workspace.py --area yaml --stage lint
-      - name: YAML | Validate
-        run: python scripts/operations/clean_workspace.py --area yaml --stage validate
-      - name: YAML | Seguranca
-        run: python scripts/operations/clean_workspace.py --area yaml --stage security
-      - name: YAML | Testes
-        run: python scripts/operations/clean_workspace.py --area yaml --stage test
-      - name: YAML | Build
-        run: python scripts/operations/clean_workspace.py --area yaml --stage build
+      - name: Gates locais de yaml
+        run: make ci-yaml CI_PYTHON=python
 
   workflows:
     name: CI - Workflows
@@ -286,8 +202,8 @@ jobs:
         uses: actions/checkout@v7
       - name: Workflows | Setup
         uses: ./.github/actions/ci/workflows
-      - name: Workflows | Lint
-        run: python scripts/operations/clean_workspace.py --area workflows --stage lint
+      - name: Gates locais de workflows
+        run: make ci-workflows CI_PYTHON=python
 
   release:
     name: CI - Publicação

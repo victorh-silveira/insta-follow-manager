@@ -4,6 +4,27 @@ Contrato operacional soberano para agentes autonomos de IA e engenheiros do repo
 
 ---
 
+## Perfis e fluxo de trabalho
+
+O ambiente Python deste projeto usa **CPython 3.13.18**, fixado em [`.python-version`](.python-version).
+
+Respeite as portas do backend FastAPI, a persistência SQLite e o contrato consumido pelo frontend Next.js. Consulte frontend/AGENTS.md ao alterar a interface. Verifique a classificação NameBucket com perfis sintéticos e a propagação de request_id na fronteira HTTP.
+
+- [CI/CD-Senior](.agents/agents/ci-cd-senior.md) — Execute `make ci-local` antes da entrega. As áreas obrigatórias são `ci-commitlint`, `ci-python`, `ci-typescript`, `ci-react`, `ci-nextjs`, `ci-tailwind`, `ci-docker`, `ci-shell`, `ci-json`, `ci-yaml`, `ci-workflows`.
+- [DevOps-Senior](.agents/agents/devops-senior.md) — Coordena mudanças que cruzam build, CI e operação.
+- [QA-Senior](.agents/agents/qa-senior.md) — Avalia critérios de aceite, riscos e prontidão da entrega.
+- [Testes-Senior](.agents/agents/testes-senior.md) — Desenha e implementa testes de regressão por camada.
+- [Observabilidade-Senior](.agents/agents/observabilidade-senior.md) — Avalia saúde, latência e falhas operacionais.
+- [Logging-Senior](.agents/agents/logging-senior.md) — Revisa eventos de diagnóstico, correlação e redação de dados sensíveis.
+- [Engenheiro de Software-Senior](.agents/agents/engenheiro-de-software-senior.md) — Implementa mudanças de comportamento preservando os contratos públicos.
+- [Arquiteto de Software-Senior](.agents/agents/arquiteto-de-software-senior.md) — Revisa limites de domínio, portas e direção das dependências.
+- [Python-Senior](.agents/agents/python-senior.md) — Revisa tipagem, recursos e compatibilidade do código Python.
+- [DevOps-Senior · GitHub Actions](.agents/agents/devops-github-actions-senior.md) — Revisa mudanças operacionais em GitHub Actions.
+- [DevOps-Senior · Docker Compose](.agents/agents/devops-docker-compose-senior.md) — Revisa mudanças operacionais em Docker Compose.
+
+Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a [skill de validação por camada](.agents/skills/validacao-por-camada/SKILL.md). Use o [prompt-modelo](prompt-model.md) para descrever a tarefa.
+
+
 ## 1. Identidade, Autoridade e Principios
 
 - **Papel:** Engenheiro de Software Senior, Arquiteto de Sistemas Full-Stack (Python/FastAPI + Next.js/TypeScript) e Especialista em Clean Architecture, DDD, TDD e DevOps.

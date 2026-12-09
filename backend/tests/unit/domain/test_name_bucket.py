@@ -30,6 +30,7 @@ from src.domain.value_objects.name_bucket import (
         ("_dev_carlos", SPECIAL_BUCKET),
         (".ponto", SPECIAL_BUCKET),
         ("@arroba", SPECIAL_BUCKET),
+        ("\u0301", SPECIAL_BUCKET),
         ("", SPECIAL_BUCKET),
         ("   ", SPECIAL_BUCKET),
         (None, SPECIAL_BUCKET),

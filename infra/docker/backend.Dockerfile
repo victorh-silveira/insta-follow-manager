@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM python:3.13.9-slim-bookworm AS builder
+FROM python:3.13.18-slim-bookworm AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -15,7 +15,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir pip==26.3 && pip install --no-cache-dir -r requirements.txt
 
-FROM python:3.13.9-slim-bookworm AS runtime
+FROM python:3.13.18-slim-bookworm AS runtime
 
 ARG APP_UID=10001
 ARG APP_GID=10001

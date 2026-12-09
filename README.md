@@ -1,7 +1,7 @@
 # Insta Follow Manager
 
 [![CI/CD](https://img.shields.io/github/actions/workflow/status/victorh-silveira/insta-follow-manager/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%2FCD)](https://github.com/victorh-silveira/insta-follow-manager/actions/workflows/ci.yml)
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](backend/requirements.txt)
+[![Python 3.13.18](https://img.shields.io/badge/Python-3.13.18-3776AB?style=for-the-badge&logo=python&logoColor=white)](backend/requirements.txt)
 [![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white)](backend/src/presentation/main.py)
 [![Next.js](https://img.shields.io/badge/Next.js-standalone-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](frontend/next.config.ts)
 [![React](https://img.shields.io/badge/React-TypeScript-61DAFB?style=for-the-badge&logo=react&logoColor=black)](frontend/package.json)
@@ -24,7 +24,7 @@ Aplicacao full-stack para sincronizacao, triagem alfabetica e gerenciamento de l
 - **Adapter Pattern Plugavel:** `MockInstagramGateway` (padrao seguro para desenvolvimento e TDD) e `InstagrapiGateway` (integracao real com sessao persistida e tratamento de desafios/rate-limit).
 - **Cache Local Indexado (SQLite):** Navegacao instantanea entre letras sem estourar rate limits da API do Instagram.
 - **Logging Semantico Estruturado:** Saida em `stdout` (`LOG_FORMAT=json|console`), correlacao ponta a ponta via `X-Request-ID` (`contextvars`) e redacao automatica de credenciais.
-- **Dockerfiles Seniores + Compose:** Multi-stage builds (`python:3.13.9-slim-bookworm` e `node:22.14-alpine` com Next.js `standalone`), usuarios `non-root` (`UID 10001`), `tini` (PID 1), `healthcheck` real e bind exclusivo em `127.0.0.1`.
+- **Dockerfiles Seniores + Compose:** Multi-stage builds (`python:3.13.18-slim-bookworm` e `node:22.14-alpine` com Next.js `standalone`), usuarios `non-root` (`UID 10001`), `tini` (PID 1), `healthcheck` real e bind exclusivo em `127.0.0.1`.
 - **CI/CD Bidirecional:** Paridade 1:1 por tecnologia entre `scripts/operations/clean_workspace.py`, `Makefile`, `.pre-commit-config.yaml` e `.github/workflows/ci.yml`.
 - **Harness Universal de Agentes (`.agents/`):** Regras (`.agents/rules/`), personas (`.agents/agents/`) e skills (`.agents/skills/`) alinhadas em [AGENTS.md](AGENTS.md) e [prompt-model.md](prompt-model.md).
 

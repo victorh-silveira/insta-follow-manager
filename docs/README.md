@@ -1,12 +1,29 @@
-# Documentacao — Insta Follow Manager
+# Documentação técnica do Insta Follow Manager
 
-Indice central da documentacao tecnica do repositorio:
+Backend FastAPI e SQLite e frontend Next.js. O Compose define o ambiente local dos dois serviços.
 
-| Documento | Escopo |
-|---|---|
-| [arquitetura.md](arquitetura.md) | Camadas DDD, Clean Architecture, `NameBucket`, Ports & Adapters e endpoints REST |
-| [engineering-standards.md](engineering-standards.md) | Matriz bidirecional por tecnologia, TDD, Logging Semantico e CommitLint PT-BR |
-| [infra-docker.md](infra-docker.md) | Hardening de Dockerfiles multi-stage, Compose resiliente e comandos Docker no Makefile |
-| [CHANGELOG.md](CHANGELOG.md) | Historico de versoes e entregas |
-| [AGENTS.md](../AGENTS.md) | Ponto de entrada canonico para agentes de IA e desenvolvedores |
-| [prompt-model.md](../prompt-model.md) | Contrato reutilizavel de engenharia derivado deste repositorio |
+## Por onde começar
+
+- [README do projeto](../README.md)
+- [Arquitetura](arquitetura.md)
+- [Estrutura do repositório](structure.md)
+- [Convenções do repositório](repository-conventions.md)
+- [Scripts](../scripts/README.md) e [ferramentas](../tools/README.md)
+
+## Harness de IA
+
+- [Contrato do projeto](../AGENTS.md)
+- [Prompt-modelo compartilhado](../prompt-model.md)
+- [Cobertura de agentes e gates de CI](agent-coverage.md)
+
+## Engenharia e qualidade
+
+- [Padrões de engenharia](engineering-standards.md)
+
+## Operação e infraestrutura
+
+- [Ambiente Docker](infra-docker.md)
+
+## Histórico
+
+- [Changelog](CHANGELOG.md)
