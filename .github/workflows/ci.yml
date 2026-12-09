@@ -57,7 +57,7 @@ jobs:
           backend/.venv/bin/pip install --upgrade pip
           backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
       - name: Gates locais de python
-        run: make ci-python CI_PYTHON=python
+        run: make ci-python CI_PYTHON=backend/.venv/bin/python
 
   typescript:
     name: CI - TypeScript
