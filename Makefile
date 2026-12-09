@@ -1,9 +1,30 @@
 # ==============================================================================
-#                  INSTA FOLLOW MANAGER - CORE MAKEFILE
+#                  INSTA FOLLOW MANAGER - CORE MATRIX MAKEFILE
 # ==============================================================================
 
 SHELL := /bin/bash
-PYTHON ?= python
+PROJECT_TITLE := INSTA FOLLOW MANAGER
+APP_DIR := backend
+
+PYTHON ?= $(or $(wildcard backend/.venv-wsl/bin/python backend/.venv/bin/python),python)
+CI_PYTHON ?= $(PYTHON)
+CI_WORKSPACE = $(CI_PYTHON) scripts/operations/clean_workspace.py
+
+QUALITY_PYPROJECT := backend/pyproject.toml
+QUALITY_PYTHON_PIN := .python-version
+QUALITY_CLEAN_AREA := all
+QUALITY_GATE_TARGETS := \
+	gate-python-lint gate-python-validate gate-python-security gate-python-test gate-python-build \
+	gate-typescript-lint gate-typescript-validate gate-typescript-security gate-typescript-test gate-typescript-build \
+	gate-react-lint gate-react-validate gate-react-security gate-react-test gate-react-build \
+	gate-nextjs-lint gate-nextjs-validate gate-nextjs-security gate-nextjs-test gate-nextjs-build \
+	gate-tailwind-lint gate-tailwind-validate gate-tailwind-security gate-tailwind-test gate-tailwind-build \
+	gate-docker-lint gate-docker-validate gate-docker-security gate-docker-test gate-docker-build \
+	gate-shell-lint gate-shell-validate gate-shell-security gate-shell-test gate-shell-build \
+	gate-json-lint gate-json-validate gate-json-security gate-json-test gate-json-build \
+	gate-yaml-lint gate-yaml-validate gate-yaml-security gate-yaml-test gate-yaml-build \
+	gate-workflows-lint
+
 DOCKER_DIR := infra/docker
 DOCKER_COMPOSE := docker compose -f $(DOCKER_DIR)/docker-compose.yml
 DOCKER_LOGS_TAIL ?= 200
@@ -19,52 +40,62 @@ RESET  := \033[0m
 
 .DEFAULT_GOAL := help
 
-.PHONY: help app-install app-lint app-validate app-security app-test app-build \
-	app-clean app-pre-commit app-pre-commit-run docker-up docker-down \
-	docker-restart docker-build docker-rebuild docker-reset docker-clean \
-	docker-ps docker-logs docker-stats docker-smoke docker-shell \
-	docker-debug-up docker-debug-down
+.PHONY: help app-install app-run app-lint app-validate app-security app-test app-build app-clean \
+        app-setup app-pre-commit app-pre-commit-run \
+        install run lint validate security test build clean pre-commit \
+        docker-up docker-down docker-restart docker-build docker-rebuild docker-reset docker-clean \
+        docker-ps docker-logs docker-stats docker-smoke docker-shell docker-debug-up docker-debug-down \
+        ci-local ci-quality ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind \
+        ci-docker ci-shell ci-json ci-yaml ci-workflows $(QUALITY_GATE_TARGETS)
 
 help:
-	@echo "  ci-quality               - Executa os gates técnicos do pre-commit e do CI"
-	@echo "  ci-local                 - Executa todos os gates exigidos pelo CI"
-	@echo "  clean-workspace          - Executa uma etapa, por exemplo AREA=python STAGE=test"
-	@echo -e "$(BLUE)========================================================================$(RESET)"
-	@echo -e "$(GREEN)                 INSTA FOLLOW MANAGER - MENU DE AJUDA                   $(RESET)"
-	@echo -e "$(BLUE)========================================================================$(RESET)"
-	@echo -e "Uso: $(CYAN)make <comando>$(RESET)"
-	@echo -e ""
-	@echo -e "$(YELLOW)Qualidade e CI Local (100% por Tecnologia):$(RESET)"
-	@echo -e "  $(GREEN)app-install$(RESET)        - Cria backend/.venv e instala dependencias Python/Node"
-	@echo -e "  $(GREEN)app-lint$(RESET)           - Lint de Python, TypeScript, React, Next.js, Tailwind, Docker, Shell, JSON, YAML"
-	@echo -e "  $(GREEN)app-validate$(RESET)       - Validate de todas as 9 tecnologias da stack"
-	@echo -e "  $(GREEN)app-security$(RESET)       - Seguranca de todas as 9 tecnologias da stack"
-	@echo -e "  $(GREEN)app-test$(RESET)           - Testes de todas as 9 tecnologias da stack"
-	@echo -e "  $(GREEN)app-build$(RESET)          - Build de todas as 9 tecnologias da stack"
-	@echo -e "  $(GREEN)app-clean$(RESET)          - Limpa caches locais"
-	@echo -e "  $(GREEN)app-pre-commit$(RESET)     - Instala githooks pre-commit e commit-msg"
-	@echo -e "  $(GREEN)app-pre-commit-run$(RESET) - Roda todos os hooks por tecnologia"
-	@echo -e ""
-	@echo -e "$(YELLOW)Docker:$(RESET)"
-	@echo -e "  $(GREEN)docker-up$(RESET)          - Sobe backend e frontend em containers (build + detach)"
-	@echo -e "  $(GREEN)docker-down$(RESET)        - Para os containers preservando o volume SQLite"
-	@echo -e "  $(GREEN)docker-restart$(RESET)     - Reinicia os containers preservando dados"
-	@echo -e "  $(GREEN)docker-build$(RESET)       - Builda as imagens multi-stage (DOCKER_SERVICE=...)"
-	@echo -e "  $(GREEN)docker-rebuild$(RESET)     - Rebuild sem cache e recria containers"
-	@echo -e "  $(GREEN)docker-reset$(RESET)       - $(RED)DESTRUTIVO$(RESET): remove volumes, rebuilda e sobe do zero"
-	@echo -e "  $(GREEN)docker-clean$(RESET)       - $(RED)DESTRUTIVO$(RESET): remove containers, redes, volumes e imagens"
-	@echo -e "  $(GREEN)docker-ps$(RESET)          - Exibe status e healthcheck dos containers"
-	@echo -e "  $(GREEN)docker-logs$(RESET)        - Exibe logs (DOCKER_SERVICE=... DOCKER_LOGS_TAIL=200 F=1)"
-	@echo -e "  $(GREEN)docker-stats$(RESET)       - Exibe consumo de CPU e memoria dos containers"
-	@echo -e "  $(GREEN)docker-smoke$(RESET)       - Verifica healthcheck HTTP de backend e frontend"
-	@echo -e "  $(GREEN)docker-shell$(RESET)       - Abre shell no container (DOCKER_SERVICE=backend)"
-	@echo -e "  $(GREEN)docker-debug-up$(RESET)    - Sobe stack com profile debug (Dozzle em :8888)"
-	@echo -e "  $(GREEN)docker-debug-down$(RESET)  - Para stack incluindo profile debug"
-	@echo -e "$(BLUE)========================================================================$(RESET)"
+	@printf '$(BLUE)========================================================================$(RESET)\n'
+	@printf '$(GREEN)  $(PROJECT_TITLE) - MENU DE AJUDA$(RESET)\n'
+	@printf '$(BLUE)========================================================================$(RESET)\n'
+	@printf 'Uso: $(CYAN)make <comando>$(RESET)\n'
+	@printf '\n$(YELLOW)App:$(RESET)\n'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-install' 'Cria backend/.venv e instala dependencias Python/Node'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-run' 'Sobe a stack local via Docker Compose'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-setup' 'Instala dependencias e configura hooks Git'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-clean' 'Limpa caches e artefatos locais'
+	@printf '\n$(YELLOW)Qualidade & CI/CD (9 Tecnologias):$(RESET)\n'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-lint' 'Lint de Python, TS, React, Next, Tailwind, Docker, Shell, JSON, YAML'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-validate' 'Validate de todas as 9 tecnologias da stack'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-security' 'Seguranca de todas as 9 tecnologias da stack'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-test' 'Testes de todas as 9 tecnologias da stack'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-build' 'Build de todas as 9 tecnologias da stack'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-pre-commit' 'Instala githooks pre-commit e commit-msg'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'app-pre-commit-run' 'Roda todos os hooks por tecnologia'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'ci-quality' 'Executa os gates tecnicos do pre-commit e do CI'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'ci-local' 'Executa todos os gates exigidos pelo CI'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'clean-workspace' 'Executa uma etapa (ex: AREA=python STAGE=test)'
+	@printf '\n$(YELLOW)Docker:$(RESET)\n'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-up' 'Sobe backend e frontend (build + detach)'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-down' 'Para os containers preservando o volume SQLite'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-restart' 'Reinicia os containers preservando dados'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-build' 'Builda imagens multi-stage (DOCKER_SERVICE=...)'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-rebuild' 'Rebuild sem cache e recria containers'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-ps' 'Exibe status e healthcheck dos containers'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-logs' 'Exibe logs (DOCKER_SERVICE=... DOCKER_LOGS_TAIL=200 F=1)'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-stats' 'Exibe consumo de CPU e memoria dos containers'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-smoke' 'Verifica healthcheck HTTP de backend e frontend'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-shell' 'Abre shell no container (padrao: backend)'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-debug-up' 'Sobe stack com profile debug (Dozzle em :8888)'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-debug-down' 'Para stack incluindo profile debug'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-reset' 'DESTRUTIVO - remove volumes, rebuilda e sobe do zero'
+	@printf '  $(GREEN)%-24s$(RESET) %s\n' 'docker-clean' 'DESTRUTIVO - remove containers, redes, volumes e imagens'
+	@printf '$(BLUE)========================================================================$(RESET)\n'
 
+# ------------------------------------------------------------------------------
+# App & Hooks
+# ------------------------------------------------------------------------------
 app-install:
 	cd backend && $(PYTHON) -m venv .venv && ./.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 	cd frontend && npm ci
+
+app-run: docker-up
+
+app-setup: app-install app-pre-commit
 
 app-pre-commit:
 	bash linters/git-hooks/install.sh
@@ -72,8 +103,20 @@ app-pre-commit:
 app-pre-commit-run:
 	pre-commit run --all-files
 
-# ---- ALVOS DOCKER ----
+# Aliases de Compatibilidade
+install: app-install
+run: app-run
+lint: app-lint
+validate: app-validate
+security: app-security
+test: app-test
+build: app-build
+clean: app-clean
+pre-commit: app-pre-commit
 
+# ------------------------------------------------------------------------------
+# Docker
+# ------------------------------------------------------------------------------
 docker-up:
 	$(DOCKER_COMPOSE) up -d --build
 
@@ -120,24 +163,28 @@ docker-debug-up:
 docker-debug-down:
 	$(DOCKER_COMPOSE) --profile debug down
 
-CI_PYTHON ?= $(or $(wildcard backend/.venv-wsl/bin/python backend/.venv/bin/python),$(PYTHON))
-CI_WORKSPACE = $(CI_PYTHON) scripts/operations/clean_workspace.py
-COMMITLINT = npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --verbose
-QUALITY_PYPROJECT := backend/pyproject.toml
-QUALITY_PYTHON_PIN := .python-version
-QUALITY_GATE_TARGETS := gate-python-lint gate-python-validate gate-python-security gate-python-test gate-python-build gate-typescript-lint gate-typescript-validate gate-typescript-security gate-typescript-test gate-typescript-build gate-react-lint gate-react-validate gate-react-security gate-react-test gate-react-build gate-nextjs-lint gate-nextjs-validate gate-nextjs-security gate-nextjs-test gate-nextjs-build gate-tailwind-lint gate-tailwind-validate gate-tailwind-security gate-tailwind-test gate-tailwind-build gate-docker-lint gate-docker-validate gate-docker-security gate-docker-test gate-docker-build gate-shell-lint gate-shell-validate gate-shell-security gate-shell-test gate-shell-build gate-json-lint gate-json-validate gate-json-security gate-json-test gate-json-build gate-yaml-lint gate-yaml-validate gate-yaml-security gate-yaml-test gate-yaml-build gate-workflows-lint
-QUALITY_CLEAN_AREA := all
+# ------------------------------------------------------------------------------
+# Quality Matrix & CI Gates
+# ------------------------------------------------------------------------------
 include linters/quality.mk
 
 $(filter gate-python-%,$(QUALITY_GATE_TARGETS)): export INSTA_GATE_PYTHON = $(CI_PYTHON)
 
+COMMITLINT = npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs
+
 ci-commitlint:
-	@if [[ "$$COMMITLINT_STDIN" == 1 ]]; then \
-		$(COMMITLINT); \
+	@set -eo pipefail; if [[ "$$COMMITLINT_PR_TITLE" == 1 ]]; then \
+		IFS= read -r title; \
+		message=$$(mktemp .commitlint-pr-XXXXXX); \
+		trap 'rm -f -- "$$message"' EXIT; \
+		printf '%s\n\n%s\n' "$$title" "Validação do assunto do pull request." > "$$message"; \
+		$(COMMITLINT) --edit "$$message"; \
+	elif [[ "$$COMMITLINT_STDIN" == 1 ]]; then \
+		$(COMMITLINT) --verbose; \
 	elif [[ -n "$$COMMIT_BASE" ]]; then \
-		$(COMMITLINT) --from "$$COMMIT_BASE" --to HEAD; \
+		$(COMMITLINT) --from "$$COMMIT_BASE" --to HEAD --verbose; \
 	else \
-		$(COMMITLINT) --last; \
+		$(COMMITLINT) --last --verbose; \
 	fi
 
 ci-python: quality-parity
@@ -328,6 +375,5 @@ gate-yaml-build:
 gate-workflows-lint:
 	$(CI_WORKSPACE) --area workflows --stage lint
 
-.PHONY: ci-local ci-quality ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows $(QUALITY_GATE_TARGETS)
 ci-local: ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows
 ci-quality: ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows
