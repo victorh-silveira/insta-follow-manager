@@ -7,9 +7,303 @@ default_language_version:
 repos:
   - repo: local
     hooks:
-      - id: quality
-        name: Gates de qualidade do CI
-        entry: make ci-quality
+      - id: gate-python-lint
+        name: Python | Lint
+        entry: make gate-python-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-python-validate
+        name: Python | Validate
+        entry: make gate-python-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-python-security
+        name: Python | Security
+        entry: make gate-python-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-python-test
+        name: Python | Test
+        entry: make gate-python-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-python-build
+        name: Python | Build
+        entry: make gate-python-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-typescript-lint
+        name: TypeScript | Lint
+        entry: make gate-typescript-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-typescript-validate
+        name: TypeScript | Validate
+        entry: make gate-typescript-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-typescript-security
+        name: TypeScript | Security
+        entry: make gate-typescript-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-typescript-test
+        name: TypeScript | Test
+        entry: make gate-typescript-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-typescript-build
+        name: TypeScript | Build
+        entry: make gate-typescript-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-react-lint
+        name: React | Lint
+        entry: make gate-react-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-react-validate
+        name: React | Validate
+        entry: make gate-react-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-react-security
+        name: React | Security
+        entry: make gate-react-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-react-test
+        name: React | Test
+        entry: make gate-react-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-react-build
+        name: React | Build
+        entry: make gate-react-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-nextjs-lint
+        name: Next.js | Lint
+        entry: make gate-nextjs-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-nextjs-validate
+        name: Next.js | Validate
+        entry: make gate-nextjs-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-nextjs-security
+        name: Next.js | Security
+        entry: make gate-nextjs-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-nextjs-test
+        name: Next.js | Test
+        entry: make gate-nextjs-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-nextjs-build
+        name: Next.js | Build
+        entry: make gate-nextjs-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-tailwind-lint
+        name: Tailwind | Lint
+        entry: make gate-tailwind-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-tailwind-validate
+        name: Tailwind | Validate
+        entry: make gate-tailwind-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-tailwind-security
+        name: Tailwind | Security
+        entry: make gate-tailwind-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-tailwind-test
+        name: Tailwind | Test
+        entry: make gate-tailwind-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-tailwind-build
+        name: Tailwind | Build
+        entry: make gate-tailwind-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-docker-lint
+        name: Docker | Lint
+        entry: make gate-docker-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-docker-validate
+        name: Docker | Validate
+        entry: make gate-docker-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-docker-security
+        name: Docker | Security
+        entry: make gate-docker-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-docker-test
+        name: Docker | Test
+        entry: make gate-docker-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-docker-build
+        name: Docker | Build
+        entry: make gate-docker-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-shell-lint
+        name: Shell | Lint
+        entry: make gate-shell-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-shell-validate
+        name: Shell | Validate
+        entry: make gate-shell-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-json-lint
+        name: JSON | Lint
+        entry: make gate-json-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-json-validate
+        name: JSON | Validate
+        entry: make gate-json-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-json-security
+        name: JSON | Security
+        entry: make gate-json-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-json-test
+        name: JSON | Test
+        entry: make gate-json-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-json-build
+        name: JSON | Build
+        entry: make gate-json-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-yaml-lint
+        name: YAML | Lint
+        entry: make gate-yaml-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-yaml-validate
+        name: YAML | Validate
+        entry: make gate-yaml-validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gate-yaml-security
+        name: YAML | Security
+        entry: make gate-yaml-security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-yaml-test
+        name: YAML | Test
+        entry: make gate-yaml-test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-yaml-build
+        name: YAML | Build
+        entry: make gate-yaml-build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gate-workflows-lint
+        name: Workflows | Lint
+        entry: make gate-workflows-lint
         language: system
         pass_filenames: false
         always_run: true
