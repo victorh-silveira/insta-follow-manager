@@ -70,18 +70,8 @@ jobs:
         backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 
         '
-    - name: Python | Parity
-      run: make quality-parity CI_PYTHON=backend/.venv/bin/python
-    - name: Python | Lint
-      run: make gate-python-lint CI_PYTHON=backend/.venv/bin/python
-    - name: Python | Validate
-      run: make gate-python-validate CI_PYTHON=backend/.venv/bin/python
-    - name: Python | Security
-      run: make gate-python-security CI_PYTHON=backend/.venv/bin/python
-    - name: Python | Test
-      run: make gate-python-test CI_PYTHON=backend/.venv/bin/python
-    - name: Python | Build
-      run: make gate-python-build CI_PYTHON=backend/.venv/bin/python
+    - name: Gates locais de python
+      run: make ci-python CI_PYTHON=backend/.venv/bin/python
   typescript:
     name: CI - TypeScript
     runs-on: ubuntu-latest
@@ -97,16 +87,8 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: TypeScript | Lint
-      run: make gate-typescript-lint CI_PYTHON=python
-    - name: TypeScript | Validate
-      run: make gate-typescript-validate CI_PYTHON=python
-    - name: TypeScript | Security
-      run: make gate-typescript-security CI_PYTHON=python
-    - name: TypeScript | Test
-      run: make gate-typescript-test CI_PYTHON=python
-    - name: TypeScript | Build
-      run: make gate-typescript-build CI_PYTHON=python
+    - name: Gates locais de typescript
+      run: make ci-typescript CI_PYTHON=python
   react:
     name: CI - React
     runs-on: ubuntu-latest
@@ -122,16 +104,8 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: React | Lint
-      run: make gate-react-lint CI_PYTHON=python
-    - name: React | Validate
-      run: make gate-react-validate CI_PYTHON=python
-    - name: React | Security
-      run: make gate-react-security CI_PYTHON=python
-    - name: React | Test
-      run: make gate-react-test CI_PYTHON=python
-    - name: React | Build
-      run: make gate-react-build CI_PYTHON=python
+    - name: Gates locais de react
+      run: make ci-react CI_PYTHON=python
   nextjs:
     name: CI - Next.js
     runs-on: ubuntu-latest
@@ -147,16 +121,8 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: Next.js | Lint
-      run: make gate-nextjs-lint CI_PYTHON=python
-    - name: Next.js | Validate
-      run: make gate-nextjs-validate CI_PYTHON=python
-    - name: Next.js | Security
-      run: make gate-nextjs-security CI_PYTHON=python
-    - name: Next.js | Test
-      run: make gate-nextjs-test CI_PYTHON=python
-    - name: Next.js | Build
-      run: make gate-nextjs-build CI_PYTHON=python
+    - name: Gates locais de nextjs
+      run: make ci-nextjs CI_PYTHON=python
   tailwind:
     name: CI - Tailwind CSS
     runs-on: ubuntu-latest
@@ -172,16 +138,8 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: Tailwind | Lint
-      run: make gate-tailwind-lint CI_PYTHON=python
-    - name: Tailwind | Validate
-      run: make gate-tailwind-validate CI_PYTHON=python
-    - name: Tailwind | Security
-      run: make gate-tailwind-security CI_PYTHON=python
-    - name: Tailwind | Test
-      run: make gate-tailwind-test CI_PYTHON=python
-    - name: Tailwind | Build
-      run: make gate-tailwind-build CI_PYTHON=python
+    - name: Gates locais de tailwind
+      run: make ci-tailwind CI_PYTHON=python
   docker:
     name: CI - Docker
     runs-on: ubuntu-latest
@@ -204,16 +162,8 @@ jobs:
       uses: aquasecurity/setup-trivy@v0.2.6
       with:
         version: v0.74.0
-    - name: Docker | Lint
-      run: make gate-docker-lint CI_PYTHON=python
-    - name: Docker | Validate
-      run: make gate-docker-validate CI_PYTHON=python
-    - name: Docker | Security
-      run: make gate-docker-security CI_PYTHON=python
-    - name: Docker | Test
-      run: make gate-docker-test CI_PYTHON=python
-    - name: Docker | Build
-      run: make gate-docker-build CI_PYTHON=python
+    - name: Gates locais de docker
+      run: make ci-docker CI_PYTHON=python
   shell:
     name: CI - Shell
     runs-on: ubuntu-latest
@@ -226,16 +176,8 @@ jobs:
     - name: Preparar ShellCheck
       run: command -v shellcheck || (sudo apt-get update && sudo apt-get install -y
         shellcheck)
-    - name: Shell | Lint
-      run: make gate-shell-lint CI_PYTHON=python
-    - name: Shell | Validate
-      run: make gate-shell-validate CI_PYTHON=python
-    - name: Shell | Security
-      run: make gate-shell-security CI_PYTHON=python
-    - name: Shell | Test
-      run: make gate-shell-test CI_PYTHON=python
-    - name: Shell | Build
-      run: make gate-shell-build CI_PYTHON=python
+    - name: Gates locais de shell
+      run: make ci-shell CI_PYTHON=python
   json:
     name: CI - JSON
     runs-on: ubuntu-latest
@@ -245,16 +187,8 @@ jobs:
       uses: actions/checkout@v7
     - name: Setup Python
       uses: ./.github/actions/ci/setup-python
-    - name: JSON | Lint
-      run: make gate-json-lint CI_PYTHON=python
-    - name: JSON | Validate
-      run: make gate-json-validate CI_PYTHON=python
-    - name: JSON | Security
-      run: make gate-json-security CI_PYTHON=python
-    - name: JSON | Test
-      run: make gate-json-test CI_PYTHON=python
-    - name: JSON | Build
-      run: make gate-json-build CI_PYTHON=python
+    - name: Gates locais de json
+      run: make ci-json CI_PYTHON=python
   yaml:
     name: CI - YAML
     runs-on: ubuntu-latest
@@ -266,16 +200,8 @@ jobs:
       uses: ./.github/actions/ci/setup-python
     - name: Instalar PyYAML e Yamllint
       run: pip install pyyaml yamllint
-    - name: YAML | Lint
-      run: make gate-yaml-lint CI_PYTHON=python
-    - name: YAML | Validate
-      run: make gate-yaml-validate CI_PYTHON=python
-    - name: YAML | Security
-      run: make gate-yaml-security CI_PYTHON=python
-    - name: YAML | Test
-      run: make gate-yaml-test CI_PYTHON=python
-    - name: YAML | Build
-      run: make gate-yaml-build CI_PYTHON=python
+    - name: Gates locais de yaml
+      run: make ci-yaml CI_PYTHON=python
   workflows:
     name: CI - Workflows
     runs-on: ubuntu-latest
@@ -285,8 +211,8 @@ jobs:
       uses: actions/checkout@v7
     - name: Workflows | Setup
       uses: ./.github/actions/ci/workflows
-    - name: Workflows | Lint
-      run: make gate-workflows-lint CI_PYTHON=python
+    - name: Gates locais de workflows
+      run: make ci-workflows CI_PYTHON=python
 
   release:
     name: CI - Release
