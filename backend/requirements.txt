@@ -7,4 +7,4 @@ pydantic==2.14.4               # Validacao de schemas e contratos de entrada/sai
 pydantic-settings==2.16.3      # Carregamento tipado de variaveis de ambiente (.env) para configuracao da app
 
 # ---- INTEGRACAO INSTAGRAM ----
-instagrapi==3.2.19             # Adapter para comunicacao com a API privada do Instagram (seguindo, seguidores e unfollow)
+instagrapi==3.2.26             # Adapter para comunicacao com a API privada do Instagram (seguindo, seguidores e unfollow)
