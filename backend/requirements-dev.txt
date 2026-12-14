@@ -19,7 +19,7 @@ pip-audit==2.10.1              # Escaneia dependencias em busca de CVEs conhecid
 # ---- TESTES & COBERTURA ----
 pytest==9.2.0                  # Framework principal para criacao, organizacao e execucao de testes automatizados
 pytest-cov==7.1.0              # Relatorio e gate obrigatorio de cobertura de testes (100% em backend/src)
-httpx2==2.16.2                 # Cliente HTTP exigido pelo TestClient do FastAPI/Starlette nos testes de integracao
+httpx2==2.18.1                 # Cliente HTTP exigido pelo TestClient do FastAPI/Starlette nos testes de integracao
 mutmut==2.5.1                 # Teste de mutacao 100% no dominio
 build==1.6.1                   # Empacotamento wheel PEP 517
 hatchling==1.29.0              # Backend PEP 517 para build sem isolamento de rede
