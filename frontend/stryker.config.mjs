@@ -13,7 +13,7 @@ const config = {
     break: 100,
   },
   vitest: {
-    configFile: "vitest.config.ts",
+    configFile: "vitest.config.mts",
   },
 };
 
