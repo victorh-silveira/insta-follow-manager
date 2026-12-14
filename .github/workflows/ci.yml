@@ -371,45 +371,35 @@ jobs:
     - name: Validate | Workflows
       run: make app-gate AREA=github STAGE=validate CI_PYTHON=python
 
-  sast-python:
-    name: CI - SAST (Python)
+  sast:
+    name: CI - SAST (${{ matrix.label }})
     needs: [commitlint]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Python
+            language: python
+          - label: TypeScript
+            language: javascript-typescript
     steps:
-      - name: Obter codigo fonte
+      - name: Obter código fonte
         uses: actions/checkout@v7
-      - name: Inicializar CodeQL
-        uses: github/codeql-action/init@v3
+      - name: Inicializar CodeQL (${{ matrix.label }})
+        uses: github/codeql-action/init@v4
         with:
-          languages: python
-      - name: Analisar CodeQL
-        uses: github/codeql-action/analyze@v3
-
-  sast-typescript:
-    name: CI - SAST (TypeScript)
-    needs: [commitlint]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - name: Obter codigo fonte
-        uses: actions/checkout@v7
-      - name: Inicializar CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: javascript-typescript
-      - name: Analisar CodeQL
-        uses: github/codeql-action/analyze@v3
+          languages: ${{ matrix.language }}
+      - name: Analisar CodeQL (${{ matrix.label }})
+        uses: github/codeql-action/analyze@v4
 
   provenance:
     name: CI - Proveniência
-    needs: [python, typescript, react, nextjs, tailwind, docker, shell, json, yaml, workflows, sast-python, sast-typescript]
+    needs: [python, typescript, react, nextjs, tailwind, docker, shell, json, yaml, workflows, sast]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -527,8 +517,7 @@ jobs:
     - json
     - yaml
     - workflows
-    - sast-python
-    - sast-typescript
+    - sast
     - provenance
     - release
     if: always()
