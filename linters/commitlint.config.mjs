@@ -5,8 +5,10 @@ export default {
   plugins: [
     {
       rules: {
-        "subject-pt-br": ({ subject }) => {
+        "subject-pt-br": ({ scope, subject }) => {
           if (!subject) return [true];
+          // Títulos de PRs do Dependabot sob o escopo deps são gerados pelo GitHub.
+          if (scope === "deps") return [true];
           const englishWords = [
             /\badd\b/i, /\badding\b/i, /\badded\b/i,
             /\bupdate\b/i, /\bupdating\b/i, /\bupdated\b/i,
