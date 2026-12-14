@@ -69,9 +69,11 @@ Rejeite imediatamente qualquer alteracao de infraestrutura que apresente:
 
 ## 5. Fontes Canonicas e Protocolo de Execucao
 
-Antes de modificar Dockerfiles ou compose, consulte `AGENTS.md`, `docs/infra-docker.md` e `.agents/skills/precommit-ci-sync`. Ao concluir qualquer alteracao:
+Antes de modificar Dockerfiles ou compose, consulte `AGENTS.md`, `docs/infra-docker.md` e `insta-engineering.mdc`. Ao concluir qualquer alteracao:
 
 1. Valide o build multi-stage limpo das imagens de backend e frontend (`standalone`).
 2. Verifique em runtime que os processos executam sob usuario `non-root` e `tini` como PID 1.
 3. Confirme que `docker-compose.yml` sobe os servicos com `healthcheck` saudavel, bind restrito a `127.0.0.1`, rede isolada e limites de recursos ativos.
 4. Garanta paridade dos checks de lint/build de container entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`, atualizando `docs/infra-docker.md` se algum contrato mudar.
+
+Quando mudar um contrato HTTP consumido pelo frontend, valide a tipagem TypeScript e o build Next.js `standalone` conforme `insta-testing.mdc`.

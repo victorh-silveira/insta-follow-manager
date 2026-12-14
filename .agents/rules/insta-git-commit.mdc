@@ -93,3 +93,5 @@ Ao preparar e executar qualquer commit no repositorio, siga rigorosamente a orde
 2. **Auditoria de Staging e Higiene:** Garanta que `.env`, `session.json` e `*.db` nao estejam no staging, que `.env.example` esteja atualizado caso novas variaveis tenham sido criadas, e que `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/` possuam zero comentarios proibidos.
 3. **Redacao da Mensagem:** Escreva o cabecalho no formato `tipo(escopo): assunto em portugues`, utilizando verbo de acao em PT-BR e zero emojis.
 4. **Validacao Local em Paridade com CI:** Execute os hooks de `.pre-commit-config.yaml` (incluindo `commitlint` e `scripts/operations/clean_workspace.py`) assegurando conformidade total com `.github/workflows/ci.yml` antes de concluir o commit.
+
+Valide a paridade entre hooks, Make e GitHub Actions conforme `insta-engineering.mdc` e use `verification-before-completion` para registrar os gates executados.

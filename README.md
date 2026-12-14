@@ -26,7 +26,7 @@ Aplicacao full-stack para sincronizacao, triagem alfabetica e gerenciamento de l
 - **Logging Semantico Estruturado:** Saida em `stdout` (`LOG_FORMAT=json|console`), correlacao ponta a ponta via `X-Request-ID` (`contextvars`) e redacao automatica de credenciais.
 - **Dockerfiles Seniores + Compose:** Multi-stage builds (`python:3.13.18-slim-bookworm` e `node:22.14-alpine` com Next.js `standalone`), usuarios `non-root` (`UID 10001`), `tini` (PID 1), `healthcheck` real e bind exclusivo em `127.0.0.1`.
 - **CI/CD Bidirecional:** Paridade 1:1 por tecnologia entre `scripts/operations/clean_workspace.py`, `Makefile`, `.pre-commit-config.yaml` e `.github/workflows/ci.yml`.
-- **Harness Universal de Agentes (`.agents/`):** Regras (`.agents/rules/`), personas (`.agents/agents/`) e skills (`.agents/skills/`) alinhadas em [AGENTS.md](AGENTS.md) e [prompt-model.md](prompt-model.md).
+- **Harness Universal de Agentes (`.agents/`):** Regras (`.agents/rules/`), personas (`.agents/agents/`) e skills globais declaradas em [AGENTS.md](AGENTS.md) e [prompt-model.md](prompt-model.md).
 
 ---
 

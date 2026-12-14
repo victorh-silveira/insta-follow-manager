@@ -69,3 +69,5 @@ Rejeite imediatamente qualquer implementacao que apresente:
 3. Calculo ou ramificacao de `NameBucket` (`A-Z`, `0-9`, `SPECIAL`) fora de `backend/src/domain/`.
 4. Casos de uso recebendo `BaseModel` do Pydantic ou `Request`/`Response` do FastAPI em vez de DTOs/entidades de dominio.
 5. Duplicacao de logica entre casos de uso ou acoplamento circular entre modulos.
+
+Para alterações em `NameBucket`, valide `A-Z`, `0-9` e `SPECIAL` a partir de perfis sintéticos. Mantenha a regra de classificação no domínio. Use `ddd-hexagonal-architect` para revisar as fronteiras afetadas.
