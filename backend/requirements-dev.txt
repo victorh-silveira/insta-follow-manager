@@ -3,7 +3,7 @@
 # Seguranca no CI: binario gitleaks
 
 # ---- PRE-COMMIT ----
-pre-commit>=3.5.0              # Gerenciador de ganchos (hooks) do Git para rodar validacoes antes de cada commit
+pre-commit>=3.8.0              # Gerenciador de ganchos (hooks) do Git para rodar validacoes antes de cada commit
 
 # ---- LINT & QUALIDADE ----
 ruff>=0.8.0                    # Linter e formatador de codigo Python extremamente rapido
