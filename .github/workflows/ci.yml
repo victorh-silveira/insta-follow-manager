@@ -136,8 +136,20 @@ jobs:
         backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 
         '
-    - name: Gates locais de python
-      run: make ci-python CI_PYTHON=backend/.venv/bin/python
+    - name: Paridade | CI/CD
+      run: make quality-parity CI_PYTHON=backend/.venv/bin/python
+    - name: Lint | Python
+      run: make app-gate AREA=python STAGE=lint CI_PYTHON=backend/.venv/bin/python
+    - name: Validate | Python
+      run: make app-gate AREA=python STAGE=validate CI_PYTHON=backend/.venv/bin/python
+    - name: Segurança | Python
+      run: make app-gate AREA=python STAGE=security CI_PYTHON=backend/.venv/bin/python
+    - name: Testes | Python
+      env:
+        GITHUB_BASE_REF: ${{ github.base_ref }}
+      run: make app-gate AREA=python STAGE=test CI_PYTHON=backend/.venv/bin/python
+    - name: Build | Python
+      run: make app-gate AREA=python STAGE=build CI_PYTHON=backend/.venv/bin/python
   typescript:
     name: CI - TypeScript
     needs: [commitlint]
@@ -154,8 +166,16 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: Gates locais de typescript
-      run: make ci-typescript CI_PYTHON=python
+    - name: Lint | TypeScript
+      run: make app-gate AREA=typescript STAGE=lint CI_PYTHON=python
+    - name: Validate | TypeScript
+      run: make app-gate AREA=typescript STAGE=validate CI_PYTHON=python
+    - name: Segurança | TypeScript
+      run: make app-gate AREA=typescript STAGE=security CI_PYTHON=python
+    - name: Testes | TypeScript
+      run: make app-gate AREA=typescript STAGE=test CI_PYTHON=python
+    - name: Build | TypeScript
+      run: make app-gate AREA=typescript STAGE=build CI_PYTHON=python
   react:
     name: CI - React
     needs: [commitlint]
@@ -172,8 +192,16 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: Gates locais de react
-      run: make ci-react CI_PYTHON=python
+    - name: Lint | React
+      run: make app-gate AREA=react STAGE=lint CI_PYTHON=python
+    - name: Validate | React
+      run: make app-gate AREA=react STAGE=validate CI_PYTHON=python
+    - name: Segurança | React
+      run: make app-gate AREA=react STAGE=security CI_PYTHON=python
+    - name: Testes | React
+      run: make app-gate AREA=react STAGE=test CI_PYTHON=python
+    - name: Build | React
+      run: make app-gate AREA=react STAGE=build CI_PYTHON=python
   nextjs:
     name: CI - Next.js
     needs: [commitlint]
@@ -190,8 +218,16 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: Gates locais de nextjs
-      run: make ci-nextjs CI_PYTHON=python
+    - name: Lint | Next.js
+      run: make app-gate AREA=nextjs STAGE=lint CI_PYTHON=python
+    - name: Validate | Next.js
+      run: make app-gate AREA=nextjs STAGE=validate CI_PYTHON=python
+    - name: Segurança | Next.js
+      run: make app-gate AREA=nextjs STAGE=security CI_PYTHON=python
+    - name: Testes | Next.js
+      run: make app-gate AREA=nextjs STAGE=test CI_PYTHON=python
+    - name: Build | Next.js
+      run: make app-gate AREA=nextjs STAGE=build CI_PYTHON=python
   tailwind:
     name: CI - Tailwind CSS
     needs: [commitlint]
@@ -208,8 +244,16 @@ jobs:
     - name: Instalar dependencias Node
       working-directory: frontend
       run: npm ci
-    - name: Gates locais de tailwind
-      run: make ci-tailwind CI_PYTHON=python
+    - name: Lint | Tailwind CSS
+      run: make app-gate AREA=tailwind STAGE=lint CI_PYTHON=python
+    - name: Validate | Tailwind CSS
+      run: make app-gate AREA=tailwind STAGE=validate CI_PYTHON=python
+    - name: Segurança | Tailwind CSS
+      run: make app-gate AREA=tailwind STAGE=security CI_PYTHON=python
+    - name: Testes | Tailwind CSS
+      run: make app-gate AREA=tailwind STAGE=test CI_PYTHON=python
+    - name: Build | Tailwind CSS
+      run: make app-gate AREA=tailwind STAGE=build CI_PYTHON=python
   docker:
     name: CI - Docker
     needs: [commitlint]
@@ -233,8 +277,16 @@ jobs:
       uses: aquasecurity/setup-trivy@v0.2.6
       with:
         version: v0.74.0
-    - name: Gates locais de docker
-      run: make ci-docker CI_PYTHON=python
+    - name: Lint | Docker
+      run: make app-gate AREA=docker STAGE=lint CI_PYTHON=python
+    - name: Validate | Docker
+      run: make app-gate AREA=docker STAGE=validate CI_PYTHON=python
+    - name: Segurança | Docker
+      run: make app-gate AREA=docker STAGE=security CI_PYTHON=python
+    - name: Testes | Docker
+      run: make app-gate AREA=docker STAGE=test CI_PYTHON=python
+    - name: Build | Docker
+      run: make app-gate AREA=docker STAGE=build CI_PYTHON=python
   shell:
     name: CI - Shell
     needs: [commitlint]
@@ -248,8 +300,16 @@ jobs:
     - name: Preparar ShellCheck
       run: command -v shellcheck || (sudo apt-get update && sudo apt-get install -y
         shellcheck)
-    - name: Gates locais de shell
-      run: make ci-shell CI_PYTHON=python
+    - name: Lint | Shell
+      run: make app-gate AREA=shell STAGE=lint CI_PYTHON=python
+    - name: Validate | Shell
+      run: make app-gate AREA=shell STAGE=validate CI_PYTHON=python
+    - name: Segurança | Shell
+      run: make app-gate AREA=shell STAGE=security CI_PYTHON=python
+    - name: Testes | Shell
+      run: make app-gate AREA=shell STAGE=test CI_PYTHON=python
+    - name: Build | Shell
+      run: make app-gate AREA=shell STAGE=build CI_PYTHON=python
   json:
     name: CI - JSON
     needs: [commitlint]
@@ -260,8 +320,16 @@ jobs:
       uses: actions/checkout@v7
     - name: Setup Python
       uses: ./.github/actions/ci/setup-python
-    - name: Gates locais de json
-      run: make ci-json CI_PYTHON=python
+    - name: Lint | JSON
+      run: make app-gate AREA=json STAGE=lint CI_PYTHON=python
+    - name: Validate | JSON
+      run: make app-gate AREA=json STAGE=validate CI_PYTHON=python
+    - name: Segurança | JSON
+      run: make app-gate AREA=json STAGE=security CI_PYTHON=python
+    - name: Testes | JSON
+      run: make app-gate AREA=json STAGE=test CI_PYTHON=python
+    - name: Build | JSON
+      run: make app-gate AREA=json STAGE=build CI_PYTHON=python
   yaml:
     name: CI - YAML
     needs: [commitlint]
@@ -274,8 +342,16 @@ jobs:
       uses: ./.github/actions/ci/setup-python
     - name: Instalar PyYAML e Yamllint
       run: pip install pyyaml yamllint
-    - name: Gates locais de yaml
-      run: make ci-yaml CI_PYTHON=python
+    - name: Lint | YAML
+      run: make app-gate AREA=yaml STAGE=lint CI_PYTHON=python
+    - name: Validate | YAML
+      run: make app-gate AREA=yaml STAGE=validate CI_PYTHON=python
+    - name: Segurança | YAML
+      run: make app-gate AREA=yaml STAGE=security CI_PYTHON=python
+    - name: Testes | YAML
+      run: make app-gate AREA=yaml STAGE=test CI_PYTHON=python
+    - name: Build | YAML
+      run: make app-gate AREA=yaml STAGE=build CI_PYTHON=python
   workflows:
     name: CI - Workflows
     needs: [commitlint]
@@ -286,8 +362,10 @@ jobs:
       uses: actions/checkout@v7
     - name: Workflows | Setup
       uses: ./.github/actions/ci/workflows
-    - name: Gates locais de workflows
-      run: make ci-workflows CI_PYTHON=python
+    - name: Lint | Workflows
+      run: make app-gate AREA=workflows STAGE=lint CI_PYTHON=python
+    - name: Validate | Workflows
+      run: make app-gate AREA=github STAGE=validate CI_PYTHON=python
 
   sast-python:
     name: CI - SAST (Python)
@@ -346,7 +424,7 @@ jobs:
           python -m venv backend/.venv
           backend/.venv/bin/pip install --upgrade pip
           backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
-          make gate-python-build CI_PYTHON=backend/.venv/bin/python
+          make app-gate AREA=python STAGE=build CI_PYTHON=backend/.venv/bin/python
       - name: Gerar SBOM CycloneDX
         uses: anchore/sbom-action@v0
         with:
@@ -445,8 +523,11 @@ jobs:
     - json
     - yaml
     - workflows
+    - sast-python
+    - sast-typescript
+    - provenance
     - release
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
