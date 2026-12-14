@@ -360,6 +360,10 @@ jobs:
     steps:
     - name: Obter codigo fonte
       uses: actions/checkout@v7
+    - name: Setup Python
+      uses: ./.github/actions/ci/setup-python
+    - name: Instalar pre-commit
+      run: pip install pre-commit
     - name: Workflows | Setup
       uses: ./.github/actions/ci/workflows
     - name: Lint | Workflows
