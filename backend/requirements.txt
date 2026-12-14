@@ -1,5 +1,5 @@
 # ---- API WEB & SERVIDOR ----
-fastapi==0.165.0               # Framework web REST assincrono com validacao OpenAPI e injecao de dependencias
+fastapi==0.167.0               # Framework web REST assincrono com validacao OpenAPI e injecao de dependencias
 uvicorn[standard]==0.56.0      # Servidor ASGI de alta performance para execucao da API FastAPI
 
 # ---- VALIDACAO & CONFIGURACAO ----
