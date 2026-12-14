@@ -1,8 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "insta-follow-manager-backend"
 version = "0.1.0"
 description = "Backend FastAPI com arquitetura DDD para triagem alfabetica no Instagram"
 requires-python = "==3.13.18"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
 
 [tool.ruff]
 target-version = "py313"
@@ -14,6 +21,25 @@ ignore = ["B008"]
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "."
+packages = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["instagrapi", "instagrapi.*"]
+ignore_missing_imports = true
+
+[tool.interrogate]
+ignore-init-method = true
+ignore-init-module = true
+ignore-magic = true
+ignore-semiprivate = true
+ignore-private = true
+fail-under = 100
+exclude = ["tests", ".venv", "build", "dist", "mutants"]
 
 [tool.vulture]
 min_confidence = 70
@@ -35,3 +61,8 @@ fail_under = 100
 
 [tool.coverage.html]
 directory = "build/htmlcov"
+
+[tool.mutmut]
+source_paths = ["src/domain/value_objects/name_bucket.py"]
+also_copy = ["src"]
+pytest_add_cli_args_test_selection = ["tests/unit/domain/"]

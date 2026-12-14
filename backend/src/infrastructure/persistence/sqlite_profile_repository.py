@@ -58,6 +58,7 @@ class SQLiteProfileRepository(ProfileRepository):
         self._db = db
 
     def replace_all(self, profiles: list[InstagramProfile]) -> None:
+        """Substitui todo o cache de perfis em uma transação."""
         rows = [
             (
                 p.pk,
@@ -89,6 +90,7 @@ class SQLiteProfileRepository(ProfileRepository):
         bucket: str | None = None,
         search: str | None = None,
     ) -> list[InstagramProfile]:
+        """Consulta perfis filtrados por tipo, bucket e termo."""
         query = _FILTER_QUERIES[list_type]
         pattern = f"%{search.casefold()}%" if search else None
         params = (bucket, bucket, pattern, pattern, pattern)
@@ -99,6 +101,7 @@ class SQLiteProfileRepository(ProfileRepository):
         return [self._row_to_entity(row) for row in rows]
 
     def get_bucket_counts(self, list_type: RelationshipListType) -> dict[str, int]:
+        """Retorna a contagem de perfis agrupada por bucket."""
         counts = {bucket: 0 for bucket in ALL_BUCKETS}
         query = _COUNT_QUERIES[list_type]
 
@@ -111,11 +114,13 @@ class SQLiteProfileRepository(ProfileRepository):
         return counts
 
     def get_by_pk(self, pk: str) -> InstagramProfile | None:
+        """Busca um perfil pelo identificador primário."""
         with self._db.connection() as conn:
             row = conn.execute("SELECT * FROM profiles WHERE pk = ?", (pk,)).fetchone()
         return self._row_to_entity(row) if row is not None else None
 
     def save(self, profile: InstagramProfile) -> None:
+        """Atualiza os dados persistidos de um perfil existente."""
         with self._db.connection() as conn:
             conn.execute(
                 """

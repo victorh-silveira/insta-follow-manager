@@ -50,11 +50,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    throw new ApiError(data?.detail || `Erro HTTP ${response.status}`, {
-      requires2fa: Boolean(data?.requires_2fa),
-      requiresChallenge: Boolean(data?.requires_challenge),
-    });
+    try {
+      const data = await response.json();
+      const detail = data && data.detail ? data.detail : `Erro HTTP ${response.status}`;
+      return Promise.reject(
+        new ApiError(detail, {
+          requires2fa: Boolean(data && data.requires_2fa),
+          requiresChallenge: Boolean(data && data.requires_challenge),
+        })
+      );
+    } catch {
+      throw new ApiError(`Erro HTTP ${response.status}`);
+    }
   }
 
   return (await response.json()) as T;

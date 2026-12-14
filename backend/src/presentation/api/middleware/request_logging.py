@@ -22,6 +22,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
+        """Executa a requisição associando X-Request-ID e registrando duração."""
         request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
         token = set_request_id(request_id)
         start = time.perf_counter()

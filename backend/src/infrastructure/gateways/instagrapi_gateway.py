@@ -48,9 +48,11 @@ class InstagrapiGateway(InstagramGateway):
 
     @property
     def mode_name(self) -> str:
+        """Identifica o modo do gateway."""
         return "instagrapi"
 
     def get_auth_status(self) -> AuthAccount:
+        """Verifica ou restaura a sessão autenticada no Instagrapi."""
         if self._authenticated and self._account is not None:
             return self._account
 
@@ -93,6 +95,7 @@ class InstagrapiGateway(InstagramGateway):
         challenge_code: str | None = None,
         session_id: str | None = None,
     ) -> AuthAccount:
+        """Autentica no Instagram via credenciais, 2FA, challenge ou sessionid."""
         self._client = Client()
         self._client.delay_range = [1, 3]
 
@@ -230,6 +233,7 @@ class InstagrapiGateway(InstagramGateway):
         self._client.dump_settings(self._session_path)
 
     def logout(self) -> None:
+        """Limpa a sessão em memória e remove o arquivo de sessão."""
         self._authenticated = False
         self._account = None
         self._username = ""
@@ -251,6 +255,7 @@ class InstagrapiGateway(InstagramGateway):
         raise GatewayAuthError("Sessao do Instagram nao autenticada. Faca login primeiro.")
 
     def fetch_following(self) -> list[GatewayProfile]:
+        """Lista as contas seguidas pelo usuário autenticado."""
         self._ensure_authenticated()
         try:
             user_id = self._client.user_id
@@ -262,6 +267,7 @@ class InstagrapiGateway(InstagramGateway):
             raise GatewayError("Falha ao consultar contas seguidas.") from exc
 
     def fetch_followers(self) -> list[GatewayProfile]:
+        """Lista seguidores combinando endpoints v1 e private_gql."""
         self._ensure_authenticated()
         user_id = self._client.user_id
         merged: dict[str, GatewayProfile] = {}
@@ -299,6 +305,7 @@ class InstagrapiGateway(InstagramGateway):
         return list(merged.values())
 
     def unfollow(self, pk: str) -> None:
+        """Deixa de seguir o perfil informado."""
         self._ensure_authenticated()
         try:
             self._client.user_unfollow(int(pk))
@@ -308,6 +315,7 @@ class InstagrapiGateway(InstagramGateway):
             raise GatewayError(f"Falha ao deixar de seguir o perfil {pk}.") from exc
 
     def remove_follower(self, pk: str) -> None:
+        """Remove o seguidor informado da conta."""
         self._ensure_authenticated()
         try:
             self._client.user_remove_follower(str(pk))

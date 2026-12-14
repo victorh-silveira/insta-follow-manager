@@ -32,6 +32,7 @@ class GetAuthStatusUseCase:
         self._gateway = gateway
 
     def execute(self) -> AuthStatusDTO:
+        """Retorna o status atual de autenticação."""
         account = self._gateway.get_auth_status()
         return _to_dto(account, self._gateway.mode_name)
 
@@ -50,6 +51,7 @@ class LoginInstagramUseCase:
         challenge_code: str | None = None,
         session_id: str | None = None,
     ) -> AuthStatusDTO:
+        """Executa login com credenciais ou sessionid."""
         cleaned_user = username.strip().lstrip("@")
         cleaned_session_id = session_id.strip() if session_id else None
         if not cleaned_session_id and (not cleaned_user or not password):
@@ -89,6 +91,7 @@ class LogoutInstagramUseCase:
         self._gateway = gateway
 
     def execute(self) -> AuthStatusDTO:
+        """Encerra a sessão autenticada no gateway."""
         self._gateway.logout()
         emit_event(
             logger,

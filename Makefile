@@ -23,6 +23,8 @@ QUALITY_GATE_TARGETS := \
 	gate-shell-lint gate-shell-validate gate-shell-security gate-shell-test gate-shell-build \
 	gate-json-lint gate-json-validate gate-json-security gate-json-test gate-json-build \
 	gate-yaml-lint gate-yaml-validate gate-yaml-security gate-yaml-test gate-yaml-build \
+	gate-github-lint gate-github-validate gate-github-security gate-github-test gate-github-build \
+	gate-scripts-lint gate-scripts-validate gate-scripts-security gate-scripts-test gate-scripts-build \
 	gate-workflows-lint
 
 DOCKER_DIR := infra/docker
@@ -46,7 +48,7 @@ RESET  := \033[0m
         docker-up docker-down docker-restart docker-build docker-rebuild docker-reset docker-clean \
         docker-ps docker-logs docker-stats docker-smoke docker-shell docker-debug-up docker-debug-down \
         ci-local ci-quality ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind \
-        ci-docker ci-shell ci-json ci-yaml ci-workflows $(QUALITY_GATE_TARGETS)
+        ci-docker ci-shell ci-scripts ci-json ci-yaml ci-github ci-workflows $(QUALITY_GATE_TARGETS)
 
 help:
 	@printf '$(BLUE)========================================================================$(RESET)\n'
@@ -374,6 +376,46 @@ gate-yaml-build:
 
 gate-workflows-lint:
 	$(CI_WORKSPACE) --area workflows --stage lint
+
+gate-github-lint:
+	$(CI_WORKSPACE) --area github --stage lint
+
+gate-github-validate:
+	$(CI_WORKSPACE) --area github --stage validate
+
+gate-github-security:
+	$(CI_WORKSPACE) --area github --stage security
+
+gate-github-test:
+	$(CI_WORKSPACE) --area github --stage test
+
+gate-github-build:
+	$(CI_WORKSPACE) --area github --stage build
+
+gate-scripts-lint:
+	$(CI_WORKSPACE) --area scripts --stage lint
+
+gate-scripts-validate:
+	$(CI_WORKSPACE) --area scripts --stage validate
+
+gate-scripts-security:
+	$(CI_WORKSPACE) --area scripts --stage security
+
+gate-scripts-test:
+	$(CI_WORKSPACE) --area scripts --stage test
+
+gate-scripts-build:
+	$(CI_WORKSPACE) --area scripts --stage build
+
+ci-github:
+	+@set -e; for gate in gate-github-lint gate-github-validate gate-github-security gate-github-test gate-github-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
+
+ci-scripts:
+	+@set -e; for gate in gate-scripts-lint gate-scripts-validate gate-scripts-security gate-scripts-test gate-scripts-build; do \
+		$(MAKE) --no-print-directory "$$gate"; \
+	done
 
 ci-local: ci-commitlint ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows
 ci-quality: ci-python ci-typescript ci-react ci-nextjs ci-tailwind ci-docker ci-shell ci-json ci-yaml ci-workflows

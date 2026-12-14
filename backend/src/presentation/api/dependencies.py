@@ -57,36 +57,44 @@ RepositoryDependency = Annotated[ProfileRepository, Depends(get_profile_reposito
 def get_sync_use_case(
     gateway: GatewayDependency, repository: RepositoryDependency
 ) -> SyncRelationshipsUseCase:
+    """Fornece instância de SyncRelationshipsUseCase."""
     return SyncRelationshipsUseCase(gateway, repository)
 
 
 def get_list_profiles_use_case(repository: RepositoryDependency) -> ListProfilesByBucketUseCase:
+    """Fornece instância de ListProfilesByBucketUseCase."""
     return ListProfilesByBucketUseCase(repository)
 
 
 def get_analytics_use_case(repository: RepositoryDependency) -> GetRelationshipAnalyticsUseCase:
+    """Fornece instância de GetRelationshipAnalyticsUseCase."""
     return GetRelationshipAnalyticsUseCase(repository)
 
 
 def get_unfollow_use_case(
     gateway: GatewayDependency, repository: RepositoryDependency
 ) -> UnfollowProfileUseCase:
+    """Fornece instância de UnfollowProfileUseCase."""
     return UnfollowProfileUseCase(gateway, repository)
 
 
 def get_remove_follower_use_case(
     gateway: GatewayDependency, repository: RepositoryDependency
 ) -> RemoveFollowerUseCase:
+    """Fornece instância de RemoveFollowerUseCase."""
     return RemoveFollowerUseCase(gateway, repository)
 
 
 def get_auth_status_use_case(gateway: GatewayDependency) -> GetAuthStatusUseCase:
+    """Fornece instância de GetAuthStatusUseCase."""
     return GetAuthStatusUseCase(gateway)
 
 
 def get_login_use_case(gateway: GatewayDependency) -> LoginInstagramUseCase:
+    """Fornece instância de LoginInstagramUseCase."""
     return LoginInstagramUseCase(gateway)
 
 
 def get_logout_use_case(gateway: GatewayDependency) -> LogoutInstagramUseCase:
+    """Fornece instância de LogoutInstagramUseCase."""
     return LogoutInstagramUseCase(gateway)

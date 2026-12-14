@@ -36,10 +36,10 @@ class NameBucket:
 
         first_char = cleaned[0]
         decomposed = unicodedata.normalize("NFKD", first_char)
-        base_chars = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+        base_char = next((ch for ch in decomposed if not unicodedata.combining(ch)), "")
 
-        if base_chars:
-            base = base_chars[0].upper()
+        if base_char:
+            base = base_char.upper()
             if "A" <= base <= "Z":
                 return cls(base)
             if "0" <= base <= "9":

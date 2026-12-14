@@ -11,12 +11,31 @@ import shutil
 import subprocess
 import sys
 
+from quality_checks import (
+    check_python_licenses,
+    check_radon,
+    current_time,
+    run_mutmut_gate,
+    verify_coverage_json,
+    verify_vitest_and_stryker,
+)
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
 BACKEND_DIR = ROOT_DIR / "backend"
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
-IGNORED_DIRS = {".git", ".venv", ".venv-wsl", "node_modules", ".next", "__pycache__", ".pytest_cache"}
-_SENSITIVE_KEY_RE = re.compile(r"(password|secret|token|api_key|private_key)\s*[:=]\s*['\"][^'\"]+['\"]", re.I)
+IGNORED_DIRS = {
+    ".git",
+    ".venv",
+    ".venv-wsl",
+    "node_modules",
+    ".next",
+    "__pycache__",
+    ".pytest_cache",
+}
+_SENSITIVE_KEY_RE = re.compile(
+    r"(password|secret|token|api_key|private_key)\s*[:=]\s*['\"][^'\"]+['\"]", re.I
+)
 
 
 def resolve_backend_python() -> str:
@@ -66,37 +85,89 @@ def run_python(stage: str, coverage_fail_under: int) -> int:
     py = resolve_backend_python()
     if stage == "lint":
         rc = run_cmd([py, "-m", "ruff", "check", "src", "tests"], BACKEND_DIR)
-        rc = rc or run_cmd([py, "-m", "ruff", "format", "--check", "src", "tests"], BACKEND_DIR)
+        rc = rc or run_cmd(
+            [py, "-m", "ruff", "format", "--check", "src", "tests"], BACKEND_DIR
+        )
+        rc = rc or run_cmd(
+            [py, "-m", "interrogate", "-c", "pyproject.toml", "src"], BACKEND_DIR
+        )
+        rc = rc or check_radon(py, BACKEND_DIR / "src")
         return rc or run_cmd([py, "-m", "vulture"], BACKEND_DIR)
 
     if stage == "validate":
-        return run_cmd([py, "-m", "compileall", "-q", "src", "tests"], BACKEND_DIR)
+        rc = run_cmd([py, "-m", "mypy", "--config-file", "pyproject.toml"], BACKEND_DIR)
+        return rc or run_cmd(
+            [py, "-m", "compileall", "-q", "src", "tests"], BACKEND_DIR
+        )
 
     if stage == "security":
-        cmd = ["gitleaks", "detect", "--redact", "--source", ".", "--config", ".gitleaks.toml"]
+        cmd = [
+            "gitleaks",
+            "detect",
+            "--redact",
+            "--source",
+            ".",
+            "--config",
+            ".gitleaks.toml",
+        ]
         if not (ROOT_DIR / ".git").exists():
             cmd.append("--no-git")
         rc = run_cmd(cmd, ROOT_DIR)
-        return rc or run_cmd([py, "-m", "bandit", "-r", "src", "-ll"], BACKEND_DIR)
+        rc = rc or run_cmd([py, "-m", "bandit", "-r", "src", "-ll"], BACKEND_DIR)
+        rc = rc or run_cmd([py, "-m", "pip_audit"], BACKEND_DIR)
+        return rc or check_python_licenses(py)
 
     if stage == "test":
-        cmd = [py, "-m", "pytest", "--cov=src", "--cov-branch", "--cov-report=term-missing"]
-        cmd.append(f"--cov-fail-under={coverage_fail_under}")
-        return run_cmd(cmd, BACKEND_DIR)
+        cov_json = BACKEND_DIR / "build" / "coverage.json"
+        if cov_json.exists():
+            cov_json.unlink()
+        started_at = current_time()
+        cmd = [
+            py,
+            "-m",
+            "pytest",
+            "--cov=src",
+            "--cov-branch",
+            "--cov-report=term-missing",
+            f"--cov-report=json:{cov_json}",
+            f"--cov-fail-under={coverage_fail_under}",
+        ]
+        rc = run_cmd(cmd, BACKEND_DIR)
+        rc = rc or verify_coverage_json(cov_json, started_at)
+        return rc or run_mutmut_gate(py)
 
     if stage == "build":
-        return run_cmd([py, "-c", "from src.presentation.main import app; assert app is not None"], BACKEND_DIR)
+        rc = run_cmd(
+            [py, "-c", "from src.presentation.main import app; assert app is not None"],
+            BACKEND_DIR,
+        )
+        return rc or run_cmd(
+            [py, "-m", "build", "--wheel", "--no-isolation", "--outdir", "dist"],
+            BACKEND_DIR,
+        )
 
     if stage == "clean":
-        for folder in (".pytest_cache", ".ruff_cache", ".mypy_cache", "htmlcov", "build"):
+        for folder in (
+            ".pytest_cache",
+            ".ruff_cache",
+            ".mypy_cache",
+            "htmlcov",
+            "build",
+            "dist",
+            "mutants",
+        ):
             target = BACKEND_DIR / folder
             if target.exists():
                 shutil.rmtree(target, ignore_errors=True)
-        for root_folder in ("build",):
+        for root_folder in ("build", "dist"):
             target = ROOT_DIR / root_folder
             if target.exists():
                 shutil.rmtree(target, ignore_errors=True)
-        for cov_file in (ROOT_DIR / ".coverage", BACKEND_DIR / ".coverage"):
+        for cov_file in (
+            ROOT_DIR / ".coverage",
+            BACKEND_DIR / ".coverage",
+            BACKEND_DIR / ".mutmut-cache",
+        ):
             if cov_file.exists():
                 cov_file.unlink(missing_ok=True)
         return 0
@@ -112,16 +183,29 @@ def run_typescript(stage: str) -> int:
         rc = run_cmd([npx, "next", "typegen"], FRONTEND_DIR)
         return rc or run_cmd([npx, "tsc", "--noEmit"], FRONTEND_DIR)
     if stage == "security":
-        tsconfig = json.loads((FRONTEND_DIR / "tsconfig.json").read_text(encoding="utf-8"))
+        tsconfig = json.loads(
+            (FRONTEND_DIR / "tsconfig.json").read_text(encoding="utf-8")
+        )
         if not tsconfig.get("compilerOptions", {}).get("strict"):
-            print("[clean_workspace] TypeScript strict mode deve estar habilitado em tsconfig.json.")
+            print(
+                "[clean_workspace] TypeScript strict mode deve estar habilitado em tsconfig.json."
+            )
             return 1
         return 0
     if stage == "test":
-        return run_cmd([npx, "tsc", "--noEmit", "--noUnusedLocals"], FRONTEND_DIR)
+        npm = _node_bin("npm")
+        started_at = current_time()
+        rc = run_cmd([npx, "tsc", "--noEmit", "--noUnusedLocals"], FRONTEND_DIR)
+        rc = rc or run_cmd([npm, "run", "test:coverage"], FRONTEND_DIR)
+        rc = rc or run_cmd([npm, "run", "test:mutation"], FRONTEND_DIR)
+        summary_path = FRONTEND_DIR / "coverage" / "coverage-summary.json"
+        stryker_path = FRONTEND_DIR / "reports" / "mutation" / "mutation.json"
+        return rc or verify_vitest_and_stryker(summary_path, stryker_path, started_at)
     if stage == "build":
         rc = run_cmd([npx, "next", "typegen"], FRONTEND_DIR)
-        return rc or run_cmd([npx, "tsc", "--noEmit", "--incremental", "false"], FRONTEND_DIR)
+        return rc or run_cmd(
+            [npx, "tsc", "--noEmit", "--incremental", "false"], FRONTEND_DIR
+        )
     return 0
 
 
@@ -133,13 +217,17 @@ def run_react(stage: str) -> int:
     if stage == "validate":
         for comp in components:
             if '"use client"' not in comp.read_text(encoding="utf-8"):
-                print(f"[clean_workspace] Diretiva 'use client' ausente em {comp.name}.")
+                print(
+                    f"[clean_workspace] Diretiva 'use client' ausente em {comp.name}."
+                )
                 return 1
         return 0
     if stage == "security":
         for comp in components:
             if "dangerouslySetInnerHTML" in comp.read_text(encoding="utf-8"):
-                print(f"[clean_workspace] Uso inseguro de dangerouslySetInnerHTML em {comp.name}.")
+                print(
+                    f"[clean_workspace] Uso inseguro de dangerouslySetInnerHTML em {comp.name}."
+                )
                 return 1
         return 0
     if stage == "test":
@@ -191,7 +279,9 @@ def run_tailwind(stage: str) -> int:
         return 0
     if stage == "validate":
         if "@tailwindcss/turbopack" not in next_config.read_text(encoding="utf-8"):
-            print("[clean_workspace] Loader @tailwindcss/turbopack ausente em next.config.ts.")
+            print(
+                "[clean_workspace] Loader @tailwindcss/turbopack ausente em next.config.ts."
+            )
             return 1
         return 0
     if stage == "security":
@@ -202,7 +292,9 @@ def run_tailwind(stage: str) -> int:
     if stage == "test":
         tsx_files = list((FRONTEND_DIR / "src").rglob("*.tsx"))
         if not any("className=" in f.read_text(encoding="utf-8") for f in tsx_files):
-            print("[clean_workspace] Nenhuma classe utilitaria Tailwind encontrada em src/*.tsx.")
+            print(
+                "[clean_workspace] Nenhuma classe utilitaria Tailwind encontrada em src/*.tsx."
+            )
             return 1
         return 0
     if stage == "build":
@@ -227,18 +319,38 @@ def run_docker(stage: str) -> int:
                 return rc
         return 0
     if stage == "validate":
-        return run_cmd(["docker", "compose", "-f", str(compose_file), "config", "--quiet"], ROOT_DIR)
+        return run_cmd(
+            ["docker", "compose", "-f", str(compose_file), "config", "--quiet"],
+            ROOT_DIR,
+        )
     if stage == "security":
-        return run_cmd(["trivy", "config", "--exit-code", "1", "--severity", "HIGH,CRITICAL", "infra"], ROOT_DIR)
+        return run_cmd(
+            [
+                "trivy",
+                "config",
+                "--exit-code",
+                "1",
+                "--severity",
+                "HIGH,CRITICAL",
+                "infra",
+            ],
+            ROOT_DIR,
+        )
     if stage == "test":
         for df in dockerfiles:
             content = df.read_text(encoding="utf-8")
-            if "tini" not in content or "USER " not in content or "HEALTHCHECK " not in content:
+            if (
+                "tini" not in content
+                or "USER " not in content
+                or "HEALTHCHECK " not in content
+            ):
                 print(f"[clean_workspace] Requisitos seniores ausentes em {df}.")
                 return 1
         return 0
     if stage == "build":
-        return run_cmd(["docker", "compose", "-f", str(compose_file), "build"], ROOT_DIR)
+        return run_cmd(
+            ["docker", "compose", "-f", str(compose_file), "build"], ROOT_DIR
+        )
     return 0
 
 
@@ -288,8 +400,12 @@ def run_json(stage: str) -> int:
         return 0
     if stage == "test":
         pkg = json.loads((FRONTEND_DIR / "package.json").read_text(encoding="utf-8"))
-        if "build" not in pkg.get("scripts", {}) or "lint" not in pkg.get("scripts", {}):
-            print("[clean_workspace] Scripts obrigatorios ausentes em frontend/package.json.")
+        if "build" not in pkg.get("scripts", {}) or "lint" not in pkg.get(
+            "scripts", {}
+        ):
+            print(
+                "[clean_workspace] Scripts obrigatorios ausentes em frontend/package.json."
+            )
             return 1
         return 0
     return 0
@@ -300,11 +416,18 @@ def run_yaml(stage: str) -> int:
     rel_files = [f.relative_to(ROOT_DIR).as_posix() for f in files]
     py = resolve_backend_python()
     if stage == "lint":
-        return run_cmd([py, "-m", "yamllint", "-c", ".yamllint.yaml", *rel_files], ROOT_DIR)
+        return run_cmd(
+            [py, "-m", "yamllint", "-c", ".yamllint.yaml", *rel_files], ROOT_DIR
+        )
     if stage in {"validate", "build"}:
         for rel_path in rel_files:
             rc = run_cmd(
-                [py, "-c", "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))", rel_path],
+                [
+                    py,
+                    "-c",
+                    "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))",
+                    rel_path,
+                ],
                 ROOT_DIR,
             )
             if rc != 0:
@@ -317,7 +440,9 @@ def run_yaml(stage: str) -> int:
                 return 1
         return 0
     if stage == "test":
-        ci_text = (ROOT_DIR / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        ci_text = (ROOT_DIR / ".github" / "workflows" / "ci.yml").read_text(
+            encoding="utf-8"
+        )
         if "jobs:" not in ci_text:
             return 1
         return 0
@@ -325,7 +450,9 @@ def run_yaml(stage: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Bidirectional Clean Workspace & CI/CD Runner")
+    parser = argparse.ArgumentParser(
+        description="Bidirectional Clean Workspace & CI/CD Runner"
+    )
     parser.add_argument(
         "--area",
         default="python",
@@ -337,9 +464,11 @@ def main() -> int:
             "tailwind",
             "docker",
             "shell",
+            "scripts",
             "json",
             "yaml",
             "workflows",
+            "github",
             "all",
         ],
     )
@@ -355,10 +484,16 @@ def main() -> int:
     if args.area == "all" and args.stage != "clean":
         parser.error("Use make ci-quality para executar os gates de todas as áreas.")
 
-    if args.area == "workflows":
-        if args.stage != "lint":
-            parser.error("A área workflows aceita apenas a etapa lint.")
-        return run_cmd(["actionlint", ".github/workflows/ci.yml"], ROOT_DIR)
+    if args.area in {"workflows", "github"}:
+        if args.stage == "lint":
+            return run_cmd(["actionlint", ".github/workflows/ci.yml"], ROOT_DIR)
+        if args.stage == "validate":
+            py = resolve_backend_python()
+            return run_cmd(
+                [py, "-m", "pre_commit", "validate-config", ".pre-commit-config.yaml"],
+                ROOT_DIR,
+            )
+        return 0
 
     dispatch = {
         "python": lambda: run_python(args.stage, args.coverage_fail_under),
@@ -368,6 +503,7 @@ def main() -> int:
         "tailwind": lambda: run_tailwind(args.stage),
         "docker": lambda: run_docker(args.stage),
         "shell": lambda: run_shell(args.stage),
+        "scripts": lambda: run_shell(args.stage),
         "json": lambda: run_json(args.stage),
         "yaml": lambda: run_yaml(args.stage),
     }

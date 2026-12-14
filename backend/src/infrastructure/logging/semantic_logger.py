@@ -48,6 +48,7 @@ class SemanticJsonFormatter(logging.Formatter):
     """Formata cada evento como um objeto JSON em uma linha."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """Serializa o registro de log como JSON."""
         payload = _extract_payload(record)
         return json.dumps(payload, ensure_ascii=False, default=str)
 
@@ -56,6 +57,7 @@ class SemanticConsoleFormatter(logging.Formatter):
     """Formata os campos como pares de chave e valor."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """Formata o registro de log para saída legível em console."""
         payload = _extract_payload(record)
         timestamp = payload.pop("timestamp")
         level = payload.pop("level")

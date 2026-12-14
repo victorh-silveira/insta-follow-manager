@@ -59,9 +59,11 @@ class MockInstagramGateway(InstagramGateway):
 
     @property
     def mode_name(self) -> str:
+        """Identifica o modo do gateway."""
         return "mock"
 
     def get_auth_status(self) -> AuthAccount:
+        """Retorna o estado simulado de autenticação."""
         if not self._authenticated:
             return AuthAccount(is_authenticated=False)
         return AuthAccount(
@@ -84,21 +86,27 @@ class MockInstagramGateway(InstagramGateway):
         challenge_code: str | None = None,
         session_id: str | None = None,
     ) -> AuthAccount:
+        """Simula autenticação da conta mock."""
         self._authenticated = True
         self._username = username or "demo_user"
         return self.get_auth_status()
 
     def logout(self) -> None:
+        """Encerra a sessão simulada."""
         self._authenticated = False
 
     def fetch_following(self) -> list[GatewayProfile]:
+        """Retorna perfis seguidos simulados."""
         return list(self._following.values())
 
     def fetch_followers(self) -> list[GatewayProfile]:
+        """Retorna seguidores simulados."""
         return list(self._followers.values())
 
     def unfollow(self, pk: str) -> None:
+        """Remove perfil da lista de seguidos simulada."""
         self._following.pop(pk, None)
 
     def remove_follower(self, pk: str) -> None:
+        """Remove seguidor da lista simulada."""
         self._followers.pop(pk, None)

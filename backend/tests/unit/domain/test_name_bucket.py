@@ -1,5 +1,7 @@
 """Testes da classificação alfabética de nomes."""
 
+from dataclasses import FrozenInstanceError
+
 import pytest
 
 from src.domain.value_objects.name_bucket import (
@@ -7,6 +9,7 @@ from src.domain.value_objects.name_bucket import (
     DIGITS_BUCKET,
     SPECIAL_BUCKET,
     NameBucket,
+    normalize_for_sort,
 )
 
 
@@ -42,8 +45,19 @@ def test_from_display_name_classifies_correctly(display_name: str | None, expect
 
 
 def test_invalid_bucket_raises_value_error() -> None:
-    with pytest.raises(ValueError, match="Categoria de nome inválida"):
+    with pytest.raises(ValueError, match=r"^Categoria de nome inválida: 'INVALID'$"):
         NameBucket("INVALID")
+
+
+def test_name_bucket_is_frozen() -> None:
+    bucket = NameBucket("A")
+    with pytest.raises(FrozenInstanceError):
+        bucket.value = "B"  # type: ignore[misc]
+
+
+def test_normalize_for_sort_strips_accents_and_case() -> None:
+    assert normalize_for_sort("  Ágata Çelik  ") == "agata celik"
+    assert normalize_for_sort("") == ""
 
 
 def test_all_buckets_contains_28_entries() -> None:
