@@ -1,6 +1,6 @@
 # ---- API WEB & SERVIDOR ----
 fastapi==0.165.0               # Framework web REST assincrono com validacao OpenAPI e injecao de dependencias
-uvicorn[standard]==0.54.0      # Servidor ASGI de alta performance para execucao da API FastAPI
+uvicorn[standard]==0.56.0      # Servidor ASGI de alta performance para execucao da API FastAPI
 
 # ---- VALIDACAO & CONFIGURACAO ----
 pydantic==2.14.4               # Validacao de schemas e contratos de entrada/saida na camada de apresentacao
