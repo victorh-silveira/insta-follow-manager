@@ -22,7 +22,7 @@ Respeite as portas do backend FastAPI, a persistência SQLite e o contrato consu
 - [DevOps-Senior · GitHub Actions](.agents/agents/devops-github-actions-senior.md) — Revisa mudanças operacionais em GitHub Actions.
 - [DevOps-Senior · Docker Compose](.agents/agents/devops-docker-compose-senior.md) — Revisa mudanças operacionais em Docker Compose.
 
-Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a [skill de validação por camada](.agents/skills/validacao-por-camada/SKILL.md). Use o [prompt-modelo](prompt-model.md) para descrever a tarefa.
+Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a [regra de testes](.agents/rules/insta-testing.mdc) com `verification-before-completion`. Use o [prompt-modelo](prompt-model.md) para descrever a tarefa.
 
 
 ## 1. Identidade, Autoridade e Principios
@@ -44,7 +44,7 @@ Nenhuma entrega pode ser considerada concluida se violar qualquer uma das regras
 | **Fronteira de Integracao** | Toda integracao externa (Instagram API) e persistencia (banco de dados) deve ser abstraida por interfaces em `domain/gateways/` (`InstagramGateway`) e `domain/repositories/` (`ProfileRepository`). |
 | **Zero Comentarios (`src` e `infra`)** | 100% proibido escrever comentarios (`#`, `//`, `/* */`) em `backend/src/`, `backend/tests/`, `frontend/src/`, `scripts/` e `infra/` (excecao exclusiva: diretivas tecnicas inevitaveis como `# type: ignore[...]`, `# syntax=...`, `# hadolint ignore=...`, `eslint-disable-next-line` e shebangs `#!/...`). |
 | **Protecao de Segredos** | Nunca commitar `.env`, `session.json`, bancos `*.db` ou segredos reais; manter `.env.example` atualizado sempre que variaveis de ambiente mudarem. |
-| **Qualidade e TDD** | Toda alteracao comportamental segue fluxo **TDD** (`tdd-workflow`) com unitarios em `backend/tests/unit/`, integracao em `backend/tests/integration/` e execucao de `python scripts/operations/clean_workspace.py --area python --stage test`. |
+| **Qualidade e TDD** | Toda alteracao comportamental segue fluxo **TDD** (`test-driven-development`) com unitarios em `backend/tests/unit/`, integracao em `backend/tests/integration/` e execucao de `python scripts/operations/clean_workspace.py --area python --stage test`. |
 | **Logging Estruturado** | Saida exclusiva em `stdout` via `SemanticJsonFormatter` ou `SemanticConsoleFormatter`, utilizando `emit_event` (`dominio.acao.resultado`), propagacao de `request_id` via `RequestLoggingMiddleware` / `contextvars` e zero arquivos `.log`. |
 | **Infraestrutura Segura** | Dockerfiles multi-stage com tag fixa, `non-root` (`USER`), `tini` no PID 1 e `CMD` em forma exec; `docker-compose.yml` com `healthcheck` real, `condition: service_healthy`, bind em `127.0.0.1`, rede isolada e limites de recursos. |
 | **Build Frontend** | Frontend Next.js (App Router, TypeScript + Tailwind CSS) deve manter compatibilidade integral com build `standalone` e tipagem limpa. |
@@ -109,7 +109,7 @@ Nenhuma entrega pode ser considerada concluida se violar qualquer uma das regras
 Antes de planejar ou executar tarefas, consulte o artefato correspondente:
 
 - **Regras (`.agents/rules/` — 6 essenciais):** `insta-architecture-senior.mdc`, `insta-engineering.mdc`, `insta-testing.mdc`, `insta-logging.mdc`, `insta-git-commit.mdc`, `insta-infra-docker.mdc`.
-- **Habilidades (`.agents/skills/` — 2 essenciais):** `precommit-ci-sync`, `tdd-workflow`.
+- **Skills globais:** use a seção [Skills Globais e Economia de Tokens](#skills-globais-e-economia-de-tokens).
 - **Agentes Especialistas (`.agents/agents/` — 11 canonicos):** `arquiteto-de-software-senior.md`, `engenheiro-de-software-senior.md`, `python-senior.md`, `devops-senior.md`, `devops-docker-compose-senior.md`, `devops-github-actions-senior.md`, `ci-cd-senior.md`, `observabilidade-senior.md`, `logging-senior.md`, `qa-senior.md`, `testes-senior.md`.
 
 ### Matriz de Leitura Rapida
@@ -117,8 +117,8 @@ Antes de planejar ou executar tarefas, consulte o artefato correspondente:
 | Tarefa | Documento Principal | Regra / Skill Obrigatoria |
 | :--- | :--- | :--- |
 | **Arquitetura DDD / Clean / SOLID** | `docs/arquitetura.md` | `.agents/rules/insta-architecture-senior.mdc` |
-| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/insta-engineering.mdc` + `precommit-ci-sync` |
-| **Testes Automatizados (`pytest` / TDD)** | `docs/engineering-standards.md` | `.agents/rules/insta-testing.mdc` + `tdd-workflow` |
+| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/insta-engineering.mdc` + `github-actions-advanced` |
+| **Testes Automatizados (`pytest` / TDD)** | `docs/engineering-standards.md` | `.agents/rules/insta-testing.mdc` + `test-driven-development` |
 | **Logging Semantico e Rastreabilidade** | `docs/engineering-standards.md` | `.agents/rules/insta-logging.mdc` |
 | **Commits PT-BR e Commitlint** | `linters/README.md` | `.agents/rules/insta-git-commit.mdc` |
 | **Dockerfiles e Compose Senior** | `docs/infra-docker.md` | `.agents/rules/insta-infra-docker.mdc` |
@@ -131,7 +131,7 @@ Ao receber qualquer tarefa de codigo, teste, logging ou infraestrutura, execute 
 
 1. **Diagnostico:** Leia o documento canonico aplicavel em `docs/` e as regras correspondentes em `.agents/rules/`.
 2. **Design:** Respeite as 4 camadas (`domain`, `application`, `infrastructure`, `presentation`), mantenha `backend/src/domain/` puro e abstraia integracoes via `domain/gateways/` e `domain/repositories/`.
-3. **Implementacao:** Aplique TDD (`tdd-workflow`), instrumente logs via `emit_event` quando aplicavel, mantenha `.env.example` sincronizado, escreva funcoes pequenas e garanta **zero comentarios** em `src`/`infra` e **zero emojis**.
+3. **Implementacao:** Aplique TDD (`test-driven-development`), instrumente logs via `emit_event` quando aplicavel, mantenha `.env.example` sincronizado, escreva funcoes pequenas e garanta **zero comentarios** em `src`/`infra` e **zero emojis**.
 4. **Validacao:** Execute `python scripts/operations/clean_workspace.py --area <area> --stage <stage>` (incluindo `--area python --stage test`), valide `typecheck` e build `standalone` do frontend e confirme paridade entre `.pre-commit-config.yaml`, `Makefile` e `.github/workflows/ci.yml`.
 5. **Sincronizacao e Commit:** Atualize os artefatos afetados em `docs/`, `AGENTS.md` e `.agents/`, garanta ausencia de `.env`, `session.json` e `*.db` no staging e finalize com `tipo(escopo): assunto em portugues` validado por `linters/commitlint.config.mjs`.
 
@@ -140,3 +140,11 @@ Ao receber qualquer tarefa de codigo, teste, logging ou infraestrutura, execute 
 O alvo `workflows/lint` executa o actionlint no pre-commit, no `make app-lint` e no CI.
 Instale `actionlint` e `gitleaks` no PATH. O lint de Python usa Ruff no ambiente do backend.
 A etapa de segurança exige Gitleaks e Bandit e falha quando uma ferramenta obrigatória está indisponível.
+
+## Skills Globais e Economia de Tokens
+
+Carregue as skills pelo catálogo global do agente. Consulte apenas as instruções necessárias para a tarefa, delegue leituras extensas ou verificações independentes e registre resultados breves com o comando e a evidência.
+
+- Sempre ativas: `caveman`, `handoff`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-superpowers`, `writing-plans`, `executing-plans`, `ddd-hexagonal-architect`, `zero-defect-quality-gate`.
+- Backend e frontend: `python-pro`, `pytest-skill`, `typescript-expert`, `vitest-skill`.
+- Testes, revisão e entrega: `test-driven-development`, `systematic-debugging`, `code-review`, `verification-before-completion`, `github-actions-advanced`, `docker-management`.
