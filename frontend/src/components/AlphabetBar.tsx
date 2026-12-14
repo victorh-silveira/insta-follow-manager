@@ -19,6 +19,8 @@ export function AlphabetBar({
   totalInList,
   onSelectBucket,
 }: AlphabetBarProps) {
+  const countsByBucket = new Map<string, number>(Object.entries(bucketCounts));
+
   const renderButton = (
     key: string,
     label: string,
@@ -81,18 +83,18 @@ export function AlphabetBar({
       <div className="flex flex-wrap gap-2">
         {renderButton("ALL", "Todos", totalInList, true)}
         {LETTER_BUCKETS.map((letter) =>
-          renderButton(letter, letter, bucketCounts[letter] ?? 0)
+          renderButton(letter, letter, countsByBucket.get(letter) ?? 0)
         )}
         {renderButton(
           DIGITS_BUCKET,
           "0–9",
-          bucketCounts[DIGITS_BUCKET] ?? 0,
+          countsByBucket.get(DIGITS_BUCKET) ?? 0,
           true
         )}
         {renderButton(
           SPECIAL_BUCKET,
           "Especiais",
-          bucketCounts[SPECIAL_BUCKET] ?? 0,
+          countsByBucket.get(SPECIAL_BUCKET) ?? 0,
           true
         )}
       </div>
