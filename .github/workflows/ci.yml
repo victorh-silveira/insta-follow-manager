@@ -371,35 +371,45 @@ jobs:
     - name: Validate | Workflows
       run: make app-gate AREA=github STAGE=validate CI_PYTHON=python
 
-  sast:
-    name: CI - SAST (${{ matrix.label }})
+  sast-python:
+    name: CI - SAST (Python)
     needs: [commitlint]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: Python
-            language: python
-          - label: TypeScript
-            language: javascript-typescript
     steps:
       - name: Obter código fonte
         uses: actions/checkout@v7
-      - name: Inicializar CodeQL (${{ matrix.label }})
+      - name: Inicializar CodeQL (Python)
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
-      - name: Analisar CodeQL (${{ matrix.label }})
+          languages: python
+      - name: Analisar CodeQL (Python)
+        uses: github/codeql-action/analyze@v4
+
+  sast-typescript:
+    name: CI - SAST (TypeScript)
+    needs: [commitlint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Obter código fonte
+        uses: actions/checkout@v7
+      - name: Inicializar CodeQL (TypeScript)
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+      - name: Analisar CodeQL (TypeScript)
         uses: github/codeql-action/analyze@v4
 
   provenance:
     name: CI - Proveniência
-    needs: [python, typescript, react, nextjs, tailwind, docker, shell, json, yaml, workflows, sast]
+    needs: [python, typescript, react, nextjs, tailwind, docker, shell, json, yaml, workflows, sast-python, sast-typescript]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -517,7 +527,6 @@ jobs:
     - json
     - yaml
     - workflows
-    - sast
     - provenance
     - release
     if: always()
