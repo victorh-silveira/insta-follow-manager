@@ -117,7 +117,7 @@ Antes de planejar ou executar tarefas, consulte o artefato correspondente:
 | Tarefa | Documento Principal | Regra / Skill Obrigatoria |
 | :--- | :--- | :--- |
 | **Arquitetura DDD / Clean / SOLID** | `docs/arquitetura.md` | `.agents/rules/insta-architecture-senior.mdc` |
-| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/insta-engineering.mdc` + `github-actions-advanced` |
+| **Padroes de Engenharia, Segredos e CI** | `docs/engineering-standards.md` | `.agents/rules/insta-engineering.mdc` + `github-actions` |
 | **Testes Automatizados (`pytest` / TDD)** | `docs/engineering-standards.md` | `.agents/rules/insta-testing.mdc` + `test-driven-development` |
 | **Logging Semantico e Rastreabilidade** | `docs/engineering-standards.md` | `.agents/rules/insta-logging.mdc` |
 | **Commits PT-BR e Commitlint** | `linters/README.md` | `.agents/rules/insta-git-commit.mdc` |
@@ -145,6 +145,6 @@ A etapa de segurança exige Gitleaks e Bandit e falha quando uma ferramenta obri
 
 Carregue as skills pelo catálogo global do agente. Consulte apenas as instruções necessárias para a tarefa, delegue leituras extensas ou verificações independentes e registre resultados breves com o comando e a evidência.
 
-- Sempre ativas: `caveman`, `handoff`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-superpowers`, `writing-plans`, `executing-plans`, `ddd-hexagonal-architect`, `zero-defect-quality-gate`.
-- Backend e frontend: `python-pro`, `pytest-skill`, `typescript-expert`, `vitest-skill`.
-- Testes, revisão e entrega: `test-driven-development`, `systematic-debugging`, `code-review`, `verification-before-completion`, `github-actions-advanced`, `docker-management`.
+- Sempre ativas: `caveman`, `handoff`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-superpowers`, `writing-plans`, `executing-plans`, `domain-driven-design`.
+- Backend e frontend: `python-pro`, `pytest-skill`, `typescript-pro`, `vitest-skill`.
+- Testes, revisão e entrega: `test-driven-development`, `systematic-debugging`, `code-review`, `verification-before-completion`, `github-actions`, `docker-management`.

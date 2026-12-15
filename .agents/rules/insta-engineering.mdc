@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Engenharia Senior e Paridade Local / CI — Insta Follow Manager
 
-Contrato operacional obrigatorio para qualquer alteracao de codigo, automacao, configuracao ou pipeline no repositorio **Insta Follow Manager**. Toda entrega deve garantir higiene estrita de repositorio, protecao absoluta de segredos, codigo autoexplicativo sem comentarios e paridade integral entre validacoes locais e integracao continua, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e as skills globais `github-actions-advanced` e `verification-before-completion`.
+Contrato operacional obrigatorio para qualquer alteracao de codigo, automacao, configuracao ou pipeline no repositorio **Insta Follow Manager**. Toda entrega deve garantir higiene estrita de repositorio, protecao absoluta de segredos, codigo autoexplicativo sem comentarios e paridade integral entre validacoes locais e integracao continua, em conformidade com `AGENTS.md`, `docs/engineering-standards.md` e as skills globais `github-actions` e `verification-before-completion`.
 
 ---
 
