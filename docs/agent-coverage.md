@@ -24,6 +24,6 @@ As skills vêm do catálogo global declarado em [AGENTS.md](../AGENTS.md#skills-
 
 | Superfície | Regras | Skills globais |
 |---|---|---|
-| Domínio e casos de uso | `insta-architecture-senior.mdc`, `insta-testing.mdc` | `ddd-hexagonal-architect`, `python-pro`, `pytest-skill`, `test-driven-development` |
-| Contratos HTTP e frontend | `insta-testing.mdc`, `insta-infra-docker.mdc` | `typescript-expert`, `vitest-skill`, `verification-before-completion` |
-| Paridade e infraestrutura | `insta-engineering.mdc`, `insta-git-commit.mdc`, `insta-infra-docker.mdc` | `github-actions-advanced`, `docker-management`, `verification-before-completion` |
+| Domínio e casos de uso | `insta-architecture-senior.mdc`, `insta-testing.mdc` | `domain-driven-design`, `python-pro`, `pytest-skill`, `test-driven-development` |
+| Contratos HTTP e frontend | `insta-testing.mdc`, `insta-infra-docker.mdc` | `typescript-pro`, `vitest-skill`, `verification-before-completion` |
+| Paridade e infraestrutura | `insta-engineering.mdc`, `insta-git-commit.mdc`, `insta-infra-docker.mdc` | `github-actions`, `docker-management`, `verification-before-completion` |
