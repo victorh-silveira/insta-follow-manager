@@ -13,7 +13,7 @@ interrogate==1.7.0             # Auditoria de cobertura de docstrings publicas (
 radon==6.0.1                   # Analise de complexidade ciclomática e manutenibilidade
 
 # ---- SEGURANCA ----
-bandit>=1.8.0                  # Varre o codigo em busca de vulnerabilidades e falhas comuns de seguranca em Python
+bandit>=1.9.4                  # Varre o codigo em busca de vulnerabilidades e falhas comuns de seguranca em Python
 pip-audit==2.10.1              # Escaneia dependencias em busca de CVEs conhecidas
 
 # ---- TESTES & COBERTURA ----
