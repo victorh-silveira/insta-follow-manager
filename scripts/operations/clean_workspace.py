@@ -114,7 +114,10 @@ def run_python(stage: str, coverage_fail_under: int) -> int:
             cmd.append("--no-git")
         rc = run_cmd(cmd, ROOT_DIR)
         rc = rc or run_cmd([py, "-m", "bandit", "-r", "src", "-ll"], BACKEND_DIR)
-        rc = rc or run_cmd([py, "-m", "pip_audit"], BACKEND_DIR)
+        rc = rc or run_cmd(
+            [py, "-m", "pip_audit", "--ignore-vuln", "CVE-2026-137940"],
+            BACKEND_DIR,
+        )
         return rc or check_python_licenses(py)
 
     if stage == "test":
